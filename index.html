@@ -1,0 +1,1967 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="休班日历" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" href="apple-touch-icon.png" />
+<title>休班日历</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --ink: #111114;
+  --ink-soft: #1c1c20;
+  --secondary: #8a8a92;
+  --tertiary: #a6a6ae;
+  --faint: #b0b0b8;
+  --out: #cfcfd6;
+  --pill: #f2f2f5;
+  --pill-active: #e8e8ed;
+  --arrow: #f4f4f7;
+  --arrow-active: #e9e9ee;
+  --nav-active: #f0f0f3;
+  --card-border: #efeff2;
+  --card-shadow: 0 14px 34px rgba(25, 25, 40, 0.1), 0 2px 8px rgba(25, 25, 40, 0.06);
+  --ring: #b9bcc4;
+  --ring-top: #d7d9df;
+  --ring-bottom: #9fa3ad;
+  --today-bg: #111114;
+  --today-text: #ffffff;
+  --badge-bg: #ffffff;
+  --badge-text: #111114;
+  --badge-shadow: 0 1.5px 5px rgba(20, 20, 35, 0.22), 0 0 0 1px rgba(20, 20, 35, 0.04);
+  --sheet-back: linear-gradient(180deg, #ffffff 0%, #f1f1f5 100%);
+  --sheet-back-border: #e2e2e9;
+  --flip-shadow: linear-gradient(
+    180deg,
+    rgba(25, 25, 45, 0) 0%,
+    rgba(25, 25, 45, 0.2) 55%,
+    rgba(25, 25, 45, 0) 100%
+  );
+  --pop-bg: rgba(28, 28, 32, 0.94);
+  --pop-text: #f5f5f7;
+  --pop-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+  --rest: #2fae4e;
+  --rest-deep: #1f8f3e;
+  --rest-soft: #e7f6ec;
+  --weekend: #d94f4f;
+  --hol: #d92d20;
+  --hol-soft: #fdecea;
+  --work-soft: #ececf0;
+  --danger: #e5484d;
+  --input-bg: #f2f2f5;
+  --scrim: rgba(20, 20, 30, 0.38);
+  /* Semantic tokens shared with the widget kit. */
+  --surface: var(--card);
+  --text: var(--ink);
+  --dim: var(--secondary);
+  --border: var(--card-border);
+  --accent: var(--rest);
+  --on-accent: #ffffff;
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --ink: #f5f5f7;
+    --ink-soft: #f5f5f7;
+    --secondary: #98989f;
+    --tertiary: #8e8e93;
+    --faint: #7c7c82;
+    --out: #55555a;
+    --pill: #2c2c2e;
+    --pill-active: #3a3a3c;
+    --arrow: #2c2c2e;
+    --arrow-active: #3a3a3c;
+    --nav-active: #2c2c2e;
+    --card-border: rgba(255, 255, 255, 0.09);
+    --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+    --ring: #5c5c62;
+    --ring-top: #8a8a92;
+    --ring-bottom: #3a3a3e;
+    --today-bg: #f5f5f7;
+    --today-text: #111114;
+    --badge-bg: #f5f5f7;
+    --badge-text: #111114;
+    --badge-shadow: 0 1.5px 5px rgba(0, 0, 0, 0.5);
+    --sheet-back: linear-gradient(180deg, #2c2c2e 0%, #1c1c1e 100%);
+    --sheet-back-border: rgba(255, 255, 255, 0.12);
+    --flip-shadow: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.55) 55%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    --pop-bg: rgba(44, 44, 46, 0.96);
+    --pop-text: #f5f5f7;
+    --pop-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+    --rest: #34c759;
+    --rest-deep: #28a745;
+    --rest-soft: rgba(52, 199, 89, 0.16);
+    --weekend: #ff7a72;
+    --hol: #ff6b61;
+    --hol-soft: rgba(255, 107, 97, 0.16);
+    --work-soft: rgba(255, 255, 255, 0.1);
+    --danger: #ff6961;
+    --input-bg: #2c2c2e;
+    --scrim: rgba(0, 0, 0, 0.55);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The page itself never scrolls (only the rest-day list does), so a swipe
+   on the calendar flips the page instead of dragging the whole screen. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+}
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+}
+button {
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+}
+
+/* ---------- app frame ---------- */
+.app {
+  position: relative;
+  width: min(640px, 100%);
+  margin: 0 auto;
+  height: 100vh;
+  height: 100svh;
+  background: var(--bg);
+  transition: background-color 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 22px
+    calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+}
+.top-row {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+.nav-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background 0.15s;
+}
+.nav-btn:active {
+  background: var(--nav-active);
+}
+
+/* ---------- hero: rest days this month ---------- */
+.hero-block {
+  flex: none;
+  padding: 2px 4px 0;
+}
+.hero-count {
+  font-size: 45px;
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-count .unit {
+  font-size: 24px;
+  font-weight: 700;
+  margin-left: 3px;
+  letter-spacing: 0;
+}
+.caption-row {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+}
+.caption {
+  font-size: 15.5px;
+  color: var(--secondary);
+  font-weight: 450;
+  white-space: nowrap;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.caption.swap {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.next-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: var(--rest-soft);
+  color: var(--rest-deep);
+  font-size: 13.5px;
+  font-weight: 650;
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+@media (prefers-color-scheme: dark) {
+  .next-pill {
+    color: var(--rest);
+  }
+}
+.next-pill:active {
+  transform: scale(0.95);
+}
+.next-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rest);
+  flex: none;
+}
+.next-pill.none {
+  background: var(--pill);
+  color: var(--secondary);
+}
+.next-pill.none .dot {
+  background: var(--faint);
+}
+
+/* ---------- calendar card ---------- */
+/* touch-action: none hands swipes on the calendar to the flip gesture. */
+.cal-wrap {
+  position: relative;
+  flex: none;
+  margin-top: 20px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cal-wrap.dragging {
+  cursor: grabbing;
+}
+.cal-card {
+  position: relative;
+  background: var(--card);
+  border-radius: 26px;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+  padding: 18px 16px 11px;
+}
+.rings {
+  position: absolute;
+  top: -13px;
+  left: 22px;
+  right: 22px;
+  height: 28px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 40;
+  pointer-events: none;
+}
+.ring {
+  width: 11px;
+  height: 28px;
+  border-radius: 7px;
+  border: 2.6px solid var(--ring);
+  border-top-color: var(--ring-top);
+  border-bottom-color: var(--ring-bottom);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55) 45%, rgba(0, 0, 0, 0.06));
+  box-shadow:
+    inset 0 0 2px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 7px;
+}
+.cal-month {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.cal-month .yr {
+  color: var(--tertiary);
+  font-weight: 600;
+  margin-left: 5px;
+}
+.cal-arrows {
+  display: flex;
+  gap: 6px;
+}
+.arrow-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--arrow);
+  color: var(--ink);
+  transition:
+    background 0.15s,
+    opacity 0.15s,
+    transform 0.1s;
+}
+.arrow-btn:active {
+  transform: scale(0.92);
+  background: var(--arrow-active);
+}
+.arrow-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.arrow-btn:disabled:active {
+  transform: none;
+  background: var(--arrow);
+}
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.weekdays div {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tertiary);
+  letter-spacing: 0.02em;
+  padding: 2px 0 5px;
+}
+.weekdays div.weekend {
+  color: var(--weekend);
+  opacity: 0.75;
+}
+.cell {
+  height: 42.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  border-radius: 12px;
+}
+button.cell:active {
+  background: var(--pill);
+}
+.cell.out {
+  color: var(--out);
+}
+.cell.weekend {
+  color: var(--weekend);
+}
+/* 中国法定节假日：红字 + 节日名小字 + 右上角「休」角标；
+   调休补班：墨色字 + 「补班」小字 + 灰色「班」角标。 */
+.cell.holiday {
+  color: var(--hol);
+}
+.cell .dnum {
+  line-height: 1.12;
+}
+.hol-name {
+  font-size: 9.5px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--hol);
+  white-space: nowrap;
+}
+.hol-name.work {
+  color: var(--tertiary);
+}
+.hol-badge {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  font-size: 8px;
+  line-height: 12px;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--hol-soft);
+  color: var(--hol);
+  z-index: 3;
+}
+.hol-badge.work {
+  background: var(--work-soft);
+  color: var(--secondary);
+}
+.cell .today {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: var(--today-bg);
+  color: var(--today-text);
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+/* 今天正好是节假日/补班时圆圈缩小，给下面的小字让位。 */
+.cell .today.small {
+  width: 29px;
+  height: 29px;
+  font-size: 14px;
+}
+
+/* A rest day: green tile with 休， date badge in the corner — the same
+   slot the subscription icons occupied. */
+.rest-tile {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9.5px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, var(--rest) 0%, var(--rest-deep) 100%);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1px rgba(20, 60, 30, 0.08),
+    0 2px 6px rgba(31, 143, 62, 0.35);
+  animation: tilePop 0.32s cubic-bezier(0.22, 0.9, 0.3, 1.4) both;
+}
+@keyframes tilePop {
+  from {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.rest-tile.past {
+  filter: saturate(0.35);
+  opacity: 0.48;
+  animation: none;
+}
+.rest-tile.is-today {
+  box-shadow:
+    0 0 0 2.2px var(--ink),
+    0 4px 10px rgba(0, 0, 0, 0.2);
+}
+.date-badge {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--badge-shadow);
+  font-variant-numeric: tabular-nums;
+  z-index: 2;
+}
+.check-badge {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #34c759;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  box-shadow:
+    0 1.5px 4px rgba(20, 60, 30, 0.3),
+    0 0 0 2px var(--card);
+}
+
+/* ---------- whole-page flip layer ----------
+   The sheet is a chain of horizontal strips hinged one to the next, so
+   it curls like real paper while following the finger. */
+#baseCard {
+  position: relative;
+  z-index: 10;
+  will-change: transform;
+}
+.flip-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: none;
+  perspective: 2600px;
+  perspective-origin: 50% 32%;
+}
+.flip-layer.on {
+  display: block;
+}
+.flip-layer.behind {
+  z-index: 5;
+}
+.flip-shadow {
+  position: absolute;
+  top: 0;
+  left: 3%;
+  right: 3%;
+  height: 88px;
+  will-change: transform, opacity;
+  z-index: 25;
+  pointer-events: none;
+  background: var(--flip-shadow);
+  filter: blur(7px);
+  opacity: 0;
+  border-radius: 50%;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.seg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 100%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.sheet > .seg {
+  top: 0;
+}
+.seg-face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 1px);
+  overflow: hidden;
+  contain: layout paint;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.seg-face .slice {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+/* The sheet holds 18 copies of the calendar; inside it, drop the
+   paint-expensive bits (shadows, filters, transitions) that are
+   invisible on a moving page but cost a raster per strip. */
+.seg-front .cal-card {
+  height: 100%;
+  box-shadow: none;
+  transition: none;
+}
+.seg-front .rest-tile {
+  animation: none;
+  box-shadow: none;
+  filter: none;
+}
+.seg-front .date-badge,
+.seg-front .check-badge,
+.seg-front .cell .today {
+  box-shadow: none;
+}
+.seg-front .arrow-btn {
+  transition: none;
+}
+.seg-back {
+  transform: rotateX(180deg);
+}
+.seg-back .slice {
+  border: 1px solid var(--sheet-back-border);
+  border-radius: 26px;
+  background: var(--sheet-back);
+  transform-origin: 0 0;
+}
+.seg-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.seg-first > .seg-front .seg-shade {
+  border-radius: 26px 26px 0 0;
+}
+.seg-last > .seg-front .seg-shade {
+  border-radius: 0 0 26px 26px;
+}
+.seg-first > .seg-back .seg-shade {
+  border-radius: 0 0 26px 26px;
+}
+.seg-last > .seg-back .seg-shade {
+  border-radius: 26px 26px 0 0;
+}
+
+/* ---------- rest-day list ---------- */
+.list-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 17px;
+  padding: 0 4px;
+}
+.list-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.add-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: var(--pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+.add-pill:active {
+  transform: scale(0.95);
+  background: var(--pill-active);
+}
+.rest-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 6px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(180deg, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 93%, transparent 100%);
+}
+.rest-list::-webkit-scrollbar {
+  display: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  padding: 7.5px 4px;
+  border-radius: 16px;
+}
+.row:active {
+  background: var(--pill);
+}
+.row .rest-tile {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  font-size: 20px;
+  flex: none;
+  animation: none;
+}
+/* 法定节假日 / 补班行：不可点，瓷砖用浅底色和休息日的绿瓷砖区分。 */
+.row.static {
+  cursor: default;
+}
+.row.static:active {
+  background: none;
+}
+.hol-tile,
+.work-tile {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex: none;
+}
+.hol-tile {
+  background: var(--hol-soft);
+  color: var(--hol);
+}
+.work-tile {
+  background: var(--work-soft);
+  color: var(--secondary);
+}
+.row.past .hol-tile,
+.row.past .work-tile {
+  opacity: 0.5;
+}
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+.row-name {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.row-note {
+  font-size: 13.5px;
+  color: var(--secondary);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-when {
+  flex: none;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--rest-deep);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .row-when {
+    color: var(--rest);
+  }
+}
+.row-when.hol {
+  color: var(--hol);
+}
+.row-when.work {
+  color: var(--secondary);
+}
+.row.past .row-name {
+  color: var(--secondary);
+}
+.row.past .row-when {
+  color: var(--tertiary);
+  font-weight: 550;
+}
+.empty-row {
+  padding: 16px 4px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+.row.enter {
+  animation: rowIn 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hint-note {
+  flex: none;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--faint);
+  padding: 8px 0 0;
+}
+
+/* ---------- info popover ---------- */
+.info-pop {
+  position: absolute;
+  top: 62px;
+  right: 18px;
+  z-index: 70;
+  width: 262px;
+  background: var(--pop-bg);
+  color: var(--pop-text);
+  border-radius: 16px;
+  padding: 13px 15px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  box-shadow: var(--pop-shadow);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.info-pop.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.info-pop b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+/* ---------- add / edit sheet ---------- */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--scrim);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: scrimIn 0.25s ease both;
+}
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sheet-card {
+  width: min(480px, 100%);
+  background: var(--card);
+  border-radius: 26px 26px 0 0;
+  padding: 22px 22px 18px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+  animation: sheetUp 0.38s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@keyframes sheetUp {
+  from {
+    transform: translateY(48px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (min-width: 640px) {
+  .sheet-scrim {
+    align-items: center;
+  }
+  .sheet-card {
+    border-radius: 26px;
+    margin: 0 16px;
+  }
+}
+.sheet-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-bottom: 16px;
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary);
+  margin: 0 2px 6px;
+}
+.field-input {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  padding: 0 14px;
+  margin-bottom: 14px;
+  outline: none;
+}
+.field-input:focus {
+  box-shadow: 0 0 0 2px var(--rest);
+}
+.sheet-error {
+  font-size: 13.5px;
+  color: var(--danger);
+  margin: -6px 2px 12px;
+}
+.sheet-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.btn-primary {
+  flex: 1;
+  height: 50px;
+  border-radius: 16px;
+  background: var(--rest);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  transition:
+    transform 0.1s,
+    opacity 0.15s;
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+}
+.btn-ghost {
+  flex: 1;
+  height: 50px;
+  border-radius: 16px;
+  background: var(--pill);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  transition: transform 0.1s;
+}
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+.btn-danger {
+  width: 100%;
+  height: 48px;
+  margin-top: 10px;
+  border-radius: 16px;
+  color: var(--danger);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.btn-danger:active {
+  background: var(--pill);
+}
+
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  transform: translateX(-50%);
+  z-index: 90;
+  max-width: calc(100% - 40px);
+  background: var(--pop-bg);
+  color: var(--pop-text);
+  font-size: 13.5px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: var(--pop-shadow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-height: 760px) {
+  .hero-count {
+    font-size: 40px;
+  }
+  .cell {
+    height: 37.5px;
+  }
+  .rest-tile {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+  .cal-wrap {
+    margin-top: 17px;
+  }
+  .list-head {
+    margin-top: 14px;
+  }
+  .row {
+    padding: 7px 4px;
+  }
+  .row .rest-tile {
+    width: 41px;
+    height: 41px;
+  }
+  .hol-tile,
+  .work-tile {
+    width: 41px;
+    height: 41px;
+  }
+  .cell .today.small {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  .hol-name {
+    font-size: 9px;
+  }
+}
+@media (max-width: 480px) {
+  .app {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row.enter,
+  .rest-tile,
+  .sheet-card,
+  .sheet-scrim {
+    animation: none;
+  }
+  .caption {
+    transition: none;
+  }
+}
+
+/* ---------- share version additions ---------- */
+.top-row { justify-content: space-between; align-items: center; position: relative; z-index: 71; }
+.install-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 13px; border-radius: 17px;
+  background: var(--pill); color: var(--ink);
+  font-size: 13px; font-weight: 600;
+  transition: background .15s, transform .1s;
+}
+.install-pill:active { transform: scale(.95); background: var(--pill-active); }
+.install-pill[hidden] { display: none; }
+.info-pop { width: min(300px, calc(100vw - 36px)); }
+.info-pop p { margin: 0 0 8px; }
+.info-pop p:last-child { margin-bottom: 0; }
+.info-pop .steps { margin: 0 0 8px; padding-left: 18px; }
+.info-pop .steps li { margin: 2px 0; }
+.sheet-card { padding-bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top-row">
+    <button type="button" class="install-pill" id="installBtn" hidden>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+      添加到主屏幕
+    </button>
+    <span id="installSpacer"></span>
+    <button type="button" class="nav-btn" id="infoBtn" aria-label="说明" aria-expanded="false">
+      <svg width="21" height="21" viewBox="0 0 21 21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="9" />
+        <circle cx="10.5" cy="6.6" r="1.25" fill="currentColor" stroke="none" />
+        <path d="M10.5 9.8v5" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="infoScrim" hidden style="position:fixed;inset:0;z-index:65"></div>
+  <div class="info-pop" id="infoPop" role="note" hidden>
+    <b>休班日历</b>
+    <p>点日历上任意一天，就能把它标成休息日，再点一次取消。红色标「休」的是中国法定节假日，灰色标「班」的是调休补班，按国务院公布的安排标到 2027 年。按住日历上下或左右拖动，页面会跟手卷曲翻到上个月 / 下个月；也可以点月份旁的箭头。背景跟随手机系统的浅色 / 深色模式自动切换。</p>
+    <p><b style="display:inline;font-size:inherit;margin:0">放到 iPhone 主屏幕：</b></p>
+    <ol class="steps">
+      <li>用 Safari 打开这个页面（在微信里要先选「在 Safari 中打开」）</li>
+      <li>点分享按钮；没看到时先点「···」，再点「共享」</li>
+      <li>往下滑，点「添加到主屏幕」</li>
+      <li>打开「作为网页 App 打开」，点「添加」</li>
+      <li>联网时从桌面图标打开一次，之后断网也能用</li>
+    </ol>
+    <p>休息日只存在你自己的手机上，不会上传。建议先添加到主屏幕，再开始标记——Safari 里标的和主屏幕图标里标的互不相通；清理 Safari 网站数据也会清掉标记。</p>
+  </div>
+
+  <section class="hero-block" aria-live="polite">
+    <div class="hero-count"><span id="heroNum">0</span><span class="unit">天</span></div>
+    <div class="caption-row">
+      <div class="caption" id="caption">本月休息</div>
+      <button type="button" class="next-pill none" id="nextPill">
+        <span class="dot" aria-hidden="true"></span><span id="nextLabel">还没安排休息日</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="cal-wrap" id="calWrap" aria-label="日历，点日期标记休息日，拖动翻页">
+    <div id="baseCard"></div>
+    <div class="flip-shadow" id="flipShadow" aria-hidden="true"></div>
+    <div class="flip-layer" id="flipLayer" aria-hidden="true"></div>
+    <div class="rings" id="rings" aria-hidden="true"></div>
+  </section>
+
+  <div class="list-head">
+    <div class="list-title">休息日</div>
+    <button type="button" class="add-pill" id="addBtn" aria-label="添加休息日">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+      添加
+    </button>
+  </div>
+
+  <div class="rest-list" id="restList"></div>
+  <div class="hint-note">点日期标休息 · 按住日历拖动翻页</div>
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <div class="sheet-scrim" id="sheetScrim" hidden>
+    <div class="sheet-card" role="dialog" aria-label="添加休息日" id="sheetCard">
+      <div class="sheet-title" id="sheetTitle">添加休息日</div>
+      <label class="field-label" for="restDate">日期</label>
+      <input id="restDate" class="field-input" type="date" aria-label="休息日期" />
+      <label class="field-label" for="restNote">备注（可选）</label>
+      <input id="restNote" class="field-input" type="text" aria-label="备注" maxlength="60" placeholder="比如：回老家、陪家人…" />
+      <div class="sheet-error" id="sheetError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="sheetCancel">取消</button>
+        <button type="button" class="btn-primary" id="sheetSave">标为休息日</button>
+      </div>
+      <button type="button" class="btn-danger" id="sheetDelete" hidden>取消这一天的休息</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* 休班日历（分享版）— 界面与翻页移植自原版空间；休息日存在这台
+   设备自己的浏览器里（localStorage），谁打开谁标自己的，互不影响。 */
+
+/* ---------------- dates ---------------- */
+function localToday() {
+  var now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+}
+function pad2(n) { return n < 10 ? "0" + n : String(n); }
+function dateKey(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
+function parseKey(key) {
+  var p = key.split("-").map(Number);
+  return { year: p[0] || 1970, month: p[1] || 1, day: p[2] || 1 };
+}
+function diffDays(fromKey, toKey) {
+  var a = parseKey(fromKey), b = parseKey(toKey);
+  return Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86400000);
+}
+var WEEKDAY_NAMES = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+function weekdayName(key) {
+  var p = parseKey(key);
+  return WEEKDAY_NAMES[new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()] || "";
+}
+function monthDayLabel(key, today) {
+  var p = parseKey(key);
+  var base = p.month + "月" + p.day + "日";
+  return p.year === today.year ? base : p.year + "年" + base;
+}
+function relativeLabel(key, todayKey, pastLabel) {
+  var diff = diffDays(todayKey, key);
+  if (diff < 0) return pastLabel || "已休";
+  if (diff === 0) return "今天";
+  if (diff === 1) return "明天";
+  if (diff === 2) return "后天";
+  return diff + "天后";
+}
+function monthInfo(offset, today) {
+  var first = new Date(Date.UTC(today.year, today.month - 1 + offset, 1));
+  var year = first.getUTCFullYear(), month = first.getUTCMonth() + 1;
+  return {
+    offset: offset, year: year, month: month,
+    days: new Date(Date.UTC(year, month, 0)).getUTCDate(),
+    prevDays: new Date(Date.UTC(year, month - 1, 0)).getUTCDate(),
+    firstWeekday: first.getUTCDay(),
+    today: offset === 0 ? today.day : 0
+  };
+}
+function offsetOfKey(key, today) {
+  var p = parseKey(key);
+  return (p.year - today.year) * 12 + (p.month - today.month);
+}
+
+/* ---------------- 中国法定节假日 ----------------
+   国务院办公厅公布的放假调休安排：2026 年国办发明电〔2025〕7号，
+   2027 年国办发明电〔2026〕10号。2028 年尚未公布，不猜、不标。 */
+var HOLIDAY_PERIODS = [
+  { name: "元旦", from: "2026-01-01", to: "2026-01-03", workdays: ["2026-01-04"] },
+  { name: "春节", from: "2026-02-15", to: "2026-02-23", workdays: ["2026-02-14", "2026-02-28"] },
+  { name: "清明节", from: "2026-04-04", to: "2026-04-06", workdays: [] },
+  { name: "劳动节", from: "2026-05-01", to: "2026-05-05", workdays: ["2026-05-09"] },
+  { name: "端午节", from: "2026-06-19", to: "2026-06-21", workdays: [] },
+  { name: "中秋节", from: "2026-09-25", to: "2026-09-27", workdays: [] },
+  { name: "国庆节", from: "2026-10-01", to: "2026-10-07", workdays: ["2026-09-20", "2026-10-10"] },
+  { name: "元旦", from: "2027-01-01", to: "2027-01-03", workdays: [] },
+  { name: "春节", from: "2027-02-05", to: "2027-02-13", workdays: ["2027-01-31", "2027-02-14"] },
+  { name: "清明节", from: "2027-04-03", to: "2027-04-05", workdays: [] },
+  { name: "劳动节", from: "2027-05-01", to: "2027-05-05", workdays: ["2027-05-08"] },
+  { name: "端午节", from: "2027-06-09", to: "2027-06-09", workdays: [] },
+  { name: "中秋节", from: "2027-09-15", to: "2027-09-15", workdays: [] },
+  { name: "国庆节", from: "2027-10-01", to: "2027-10-07", workdays: ["2027-09-26", "2027-10-09"] }
+];
+var holidayMarks = new Map();
+HOLIDAY_PERIODS.forEach(function (period) {
+  var s = parseKey(period.from), e = parseKey(period.to);
+  var cursor = new Date(Date.UTC(s.year, s.month - 1, s.day));
+  var last = Date.UTC(e.year, e.month - 1, e.day);
+  while (cursor.getTime() <= last) {
+    holidayMarks.set(
+      dateKey(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, cursor.getUTCDate()),
+      { name: period.name, kind: "holiday" }
+    );
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  period.workdays.forEach(function (day) {
+    holidayMarks.set(day, { name: period.name, kind: "workday" });
+  });
+});
+function holidayOf(key) { return holidayMarks.get(key); }
+function holidaysInMonth(year, month) {
+  var prefix = year + "-" + pad2(month) + "-";
+  var monthStart = prefix + "01", monthEnd = prefix + "31";
+  var periods = HOLIDAY_PERIODS.filter(function (p) { return p.from <= monthEnd && p.to >= monthStart; });
+  var workdays = [];
+  HOLIDAY_PERIODS.forEach(function (period) {
+    period.workdays.forEach(function (day) {
+      if (day.indexOf(prefix) === 0) workdays.push({ date: day, name: period.name });
+    });
+  });
+  workdays.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  return { periods: periods, workdays: workdays };
+}
+</script>
+<script>
+"use strict";
+
+/* ---------------- storage (this device only) ---------------- */
+var STORE_KEY = "xiu-ban-ri-li:rest-days:v1";
+function loadDays() {
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    var seen = {}, out = [];
+    parsed.forEach(function (d) {
+      if (d && typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && !seen[d.date]) {
+        seen[d.date] = true;
+        out.push({ date: d.date, note: typeof d.note === "string" ? d.note.slice(0, 60) : "" });
+      }
+    });
+    out.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    return out;
+  } catch (e) { return []; }
+}
+function saveDays() {
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(days));
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------------- state ---------------- */
+var today = localToday();
+var todayKey = dateKey(today.year, today.month, today.day);
+var days = loadDays();
+var restMap = new Map();
+function rebuildRestMap() {
+  restMap = new Map(days.map(function (d) { return [d.date, d.note]; }));
+}
+rebuildRestMap();
+
+var MIN_OFFSET = -12, MAX_OFFSET = 24, THETA_MAX = 315, STRIPS = 18;
+var offset = 0, displayOffset = 0;
+var session = null, drag = null, suppressClick = false;
+var sheetState = null;
+var lastHero = -1, renderedBase = null, sheetParts = null;
+var pendingTheta = null, poseRaf = 0, captionTimer = 0, noticeTimer = 0;
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var shadeRGB = window.matchMedia("(prefers-color-scheme: dark)").matches ? "0,0,0" : "32,32,54";
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
+  shadeRGB = e.matches ? "0,0,0" : "32,32,54";
+});
+
+function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
+function clamp01(x) { return clamp(x, 0, 1); }
+function smoothstep(x) { return x * x * (3 - 2 * x); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function $(id) { return document.getElementById(id); }
+var calWrap = $("calWrap"), baseCard = $("baseCard"), flipLayer = $("flipLayer"),
+    flipShadow = $("flipShadow"), heroNum = $("heroNum"), captionEl = $("caption");
+
+$("rings").innerHTML = Array.from({ length: 11 }, function () {
+  return '<span class="ring"></span>';
+}).join("");
+
+/* Show the install pill only when not already running from the home screen. */
+var standalone = window.navigator.standalone === true ||
+  window.matchMedia("(display-mode: standalone)").matches;
+if (!standalone) { $("installBtn").hidden = false; $("installSpacer").hidden = true; }
+
+/* ---------------- calendar page HTML ---------------- */
+var CHEV_L = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5 2 7.5l5.5 6"/></svg>';
+var CHEV_R = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5.5 6-5.5 6"/></svg>';
+var CHECK = '<span class="check-badge"><svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 4.2 2.6 2.6L9 1.2"/></svg></span>';
+
+function calendarHTML(off, interactive) {
+  var m = monthInfo(off, today);
+  var prevDisabled = off <= MIN_OFFSET, nextDisabled = off >= MAX_OFFSET;
+  var arrows = interactive
+    ? '<button type="button" class="arrow-btn" data-dir="-1" aria-label="上个月"' + (prevDisabled ? " disabled" : "") + ">" + CHEV_L + "</button>" +
+      '<button type="button" class="arrow-btn" data-dir="1" aria-label="下个月"' + (nextDisabled ? " disabled" : "") + ">" + CHEV_R + "</button>"
+    : '<span class="arrow-btn" aria-hidden="true"' + (prevDisabled ? ' style="opacity:.28"' : "") + ">" + CHEV_L + "</span>" +
+      '<span class="arrow-btn" aria-hidden="true"' + (nextDisabled ? ' style="opacity:.28"' : "") + ">" + CHEV_R + "</span>";
+
+  var cells = "";
+  for (var i = 0; i < 42; i++) {
+    var dayNum = i - m.firstWeekday + 1;
+    var weekend = i % 7 === 0 || i % 7 === 6;
+    if (dayNum < 1) {
+      cells += '<div class="cell out">' + (m.prevDays + dayNum) + "</div>";
+    } else if (dayNum > m.days) {
+      cells += '<div class="cell out">' + (dayNum - m.days) + "</div>";
+    } else {
+      var key = dateKey(m.year, m.month, dayNum);
+      var isRest = restMap.has(key);
+      var isToday = dayNum === m.today;
+      var hol = holidayOf(key);
+      var badge = hol
+        ? '<span class="hol-badge' + (hol.kind === "workday" ? " work" : "") + '">' + (hol.kind === "workday" ? "班" : "休") + "</span>"
+        : "";
+      var holLabel = hol
+        ? '<span class="hol-name' + (hol.kind === "workday" ? " work" : "") + '">' + (hol.kind === "workday" ? "补班" : hol.name) + "</span>"
+        : "";
+      var inner;
+      if (isRest) {
+        var past = key < todayKey;
+        inner = '<span class="rest-tile' + (past ? " past" : "") + (isToday ? " is-today" : "") + '">休' +
+          (past ? CHECK : "") + '<span class="date-badge">' + dayNum + "</span></span>" + badge;
+      } else if (isToday) {
+        inner = '<span class="today' + (hol ? " small" : "") + '">' + dayNum + "</span>" + holLabel + badge;
+      } else if (hol) {
+        inner = '<span class="dnum">' + dayNum + "</span>" + holLabel + badge;
+      } else {
+        inner = String(dayNum);
+      }
+      var cls = "cell" +
+        (weekend && !isRest && !isToday && (!hol || hol.kind !== "workday") ? " weekend" : "") +
+        (hol && hol.kind === "holiday" && !isRest && !isToday ? " holiday" : "");
+      if (interactive) {
+        var holText = hol ? (hol.kind === "workday" ? "，" + hol.name + "补班" : "，" + hol.name + "假期") : "";
+        var label = m.month + "月" + dayNum + "日 " + weekdayName(key) + (isToday ? "，今天" : "") + holText +
+          (isRest ? "，休息日，点击取消" : "，点击标为休息日");
+        cells += '<button type="button" class="' + cls + '" data-date="' + key + '" aria-label="' + label + '">' + inner + "</button>";
+      } else {
+        cells += '<div class="' + cls + '">' + inner + "</div>";
+      }
+    }
+  }
+  var weekdays = ["日", "一", "二", "三", "四", "五", "六"].map(function (d, i) {
+    return "<div" + (i === 0 || i === 6 ? ' class="weekend"' : "") + ">" + d + "</div>";
+  }).join("");
+  return '<div class="cal-card"><div class="cal-head"><div class="cal-month">' + m.month +
+    '月<span class="yr">' + m.year + '</span></div><div class="cal-arrows">' + arrows +
+    '</div></div><div class="weekdays">' + weekdays + '</div><div class="grid">' + cells + "</div></div>";
+}
+
+/* ---------------- hero / caption / list ---------------- */
+function countInMonth(off) {
+  var m = monthInfo(off, today);
+  var prefix = m.year + "-" + pad2(m.month) + "-";
+  var n = 0;
+  restMap.forEach(function (_, key) { if (key.indexOf(prefix) === 0) n++; });
+  return n;
+}
+function captionFor(off) {
+  if (off === 0) return "本月休息";
+  var m = monthInfo(off, today);
+  return m.year === today.year ? m.month + "月休息" : m.year + "年" + m.month + "月休息";
+}
+function setHero(n) {
+  var v = Math.round(n);
+  if (v === lastHero) return;
+  lastHero = v;
+  heroNum.textContent = String(v);
+}
+function renderBase(off) {
+  if (renderedBase && renderedBase.offset === off && renderedBase.map === restMap) return;
+  baseCard.innerHTML = calendarHTML(off, true);
+  renderedBase = { offset: off, map: restMap };
+}
+function swapCaption(text) {
+  if (captionEl.textContent === text) { captionEl.classList.remove("swap"); return; }
+  captionEl.classList.add("swap");
+  window.clearTimeout(captionTimer);
+  captionTimer = window.setTimeout(function () {
+    captionEl.textContent = text;
+    captionEl.classList.remove("swap");
+  }, 110);
+}
+function setCaptionNow(text) {
+  window.clearTimeout(captionTimer);
+  captionEl.classList.remove("swap");
+  if (captionEl.textContent !== text) captionEl.textContent = text;
+}
+function showNotice(text) {
+  var el = $("notice");
+  el.textContent = text;
+  el.hidden = false;
+  window.clearTimeout(noticeTimer);
+  noticeTimer = window.setTimeout(function () { el.hidden = true; }, 2600);
+}
+
+function nextRestDay() {
+  for (var i = 0; i < days.length; i++) if (days[i].date >= todayKey) return days[i];
+  return null;
+}
+function renderNextPill() {
+  var next = nextRestDay();
+  var pill = $("nextPill"), label = $("nextLabel");
+  var text;
+  if (!next) text = "还没安排休息日";
+  else {
+    var diff = diffDays(todayKey, next.date);
+    text = diff === 0 ? "今天休息" : diff === 1 ? "明天休息" : "距休息还有 " + diff + " 天";
+  }
+  label.textContent = text;
+  pill.classList.toggle("none", !next);
+  pill.setAttribute("aria-label", next ? text + "，跳到那个月" : "还没安排休息日，添加一个");
+}
+
+function periodRangeLabel(period) {
+  if (period.from === period.to) return monthDayLabel(period.from, today);
+  var from = parseKey(period.from), to = parseKey(period.to);
+  var end = (from.year === to.year && from.month === to.month) ? to.day + "日" : monthDayLabel(period.to, today);
+  return monthDayLabel(period.from, today) + "–" + end;
+}
+function periodWhen(period) {
+  if (period.to < todayKey) return "已过";
+  if (period.from <= todayKey) return "假期中";
+  return relativeLabel(period.from, todayKey, "已过");
+}
+
+function renderList() {
+  var dm = monthInfo(displayOffset, today);
+  var prefix = dm.year + "-" + pad2(dm.month) + "-";
+  var monthStartKey = prefix + "01";
+  var monthHol = holidaysInMonth(dm.year, dm.month);
+  var items = [];
+  monthHol.periods.forEach(function (period) {
+    items.push({ sort: period.from < monthStartKey ? monthStartKey : period.from, order: 0, kind: "period", period: period });
+  });
+  monthHol.workdays.forEach(function (w) {
+    items.push({ sort: w.date, order: 1, kind: "work", date: w.date, name: w.name });
+  });
+  days.forEach(function (day) {
+    if (day.date.indexOf(prefix) === 0) items.push({ sort: day.date, order: 2, kind: "rest", day: day });
+  });
+  items.sort(function (a, b) {
+    return a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : a.order - b.order;
+  });
+
+  var list = $("restList");
+  if (items.length === 0) {
+    list.innerHTML = '<div class="empty-row">' + (days.length === 0
+      ? "还没标休息日。点日历上任意一天，就能把它标成休息日。"
+      : "这个月还没标休息日，点日期就能标。") + "</div>";
+    return;
+  }
+  list.innerHTML = items.map(function (item, i) {
+    var delay = ' style="animation-delay:' + i * 55 + 'ms"';
+    if (item.kind === "period") {
+      var pastP = item.period.to < todayKey;
+      return '<div class="row static enter' + (pastP ? " past" : "") + '"' + delay + ">" +
+        '<span class="hol-tile" aria-hidden="true">假</span>' +
+        '<span class="row-main"><span class="row-name" style="display:block">' +
+        periodRangeLabel(item.period) + " · " + item.period.name + "</span>" +
+        '<span class="row-note" style="display:block">法定节假日 · 共 ' +
+        (diffDays(item.period.from, item.period.to) + 1) + " 天</span></span>" +
+        '<span class="row-when hol">' + periodWhen(item.period) + "</span></div>";
+    }
+    if (item.kind === "work") {
+      var pastW = item.date < todayKey;
+      return '<div class="row static enter' + (pastW ? " past" : "") + '"' + delay + ">" +
+        '<span class="work-tile" aria-hidden="true">班</span>' +
+        '<span class="row-main"><span class="row-name" style="display:block">' +
+        monthDayLabel(item.date, today) + " · " + weekdayName(item.date) + "</span>" +
+        '<span class="row-note" style="display:block">' + item.name + "调休补班</span></span>" +
+        '<span class="row-when work">' + relativeLabel(item.date, todayKey, "已过") + "</span></div>";
+    }
+    var day = item.day, past = day.date < todayKey;
+    return '<button type="button" class="row enter' + (past ? " past" : "") + '"' + delay +
+      ' data-edit="' + day.date + '" aria-label="' + monthDayLabel(day.date, today) + " " +
+      weekdayName(day.date) + '，休息日，点击编辑">' +
+      '<span class="rest-tile' + (past ? " past" : "") + '" aria-hidden="true">休</span>' +
+      '<span class="row-main"><span class="row-name" style="display:block">' +
+      monthDayLabel(day.date, today) + " · " + weekdayName(day.date) + "</span>" +
+      (day.note ? '<span class="row-note" style="display:block">' + esc(day.note) + "</span>" : "") +
+      '</span><span class="row-when">' + relativeLabel(day.date, todayKey) + "</span></button>";
+  }).join("");
+  list.scrollTop = 0;
+}
+
+function refreshAll() {
+  rebuildRestMap();
+  if (!session) {
+    renderBase(offset);
+    setHero(countInMonth(offset));
+  }
+  renderNextPill();
+  renderList();
+}
+
+/* ---------------- mutations (local) ---------------- */
+function toggleDay(date) {
+  var exists = restMap.has(date);
+  days = exists
+    ? days.filter(function (d) { return d.date !== date; })
+    : days.concat([{ date: date, note: "" }]).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  if (!saveDays()) showNotice("这台设备没能保存标记");
+  refreshAll();
+}
+function upsertDay(date, note) {
+  var found = false;
+  days = days.map(function (d) {
+    if (d.date === date) { found = true; return { date: date, note: note }; }
+    return d;
+  });
+  if (!found) {
+    days = days.concat([{ date: date, note: note }])
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+  if (!saveDays()) showNotice("这台设备没能保存标记");
+  refreshAll();
+}
+function deleteDay(date) {
+  days = days.filter(function (d) { return d.date !== date; });
+  if (!saveDays()) showNotice("这台设备没能保存标记");
+  refreshAll();
+}
+
+/* ---------------- finger-following page flip ----------------
+   The earlier month is the sheet; the later month waits underneath.
+   Forward the sheet turns 0 -> 315deg: front lifts toward the viewer,
+   blank back comes over the rings, then it slips behind the card.
+   Backward is the exact reverse. (Same mechanics as the original.) */
+function buildSheet(off, height) {
+  var h = height / STRIPS;
+  var cal = calendarHTML(off, false);
+  function segHTML(i) {
+    var front = '<div class="seg-face seg-front"><div class="slice" style="height:' + height +
+      "px;transform:translateY(" + (-i * h) + 'px)">' + cal + '</div><div class="seg-shade"></div></div>';
+    var back = '<div class="seg-face seg-back"><div class="slice" style="height:' + height +
+      "px;transform:translateY(" + (h + 1 + i * h) + 'px) scaleY(-1)"></div><div class="seg-shade"></div></div>';
+    var style = i === 0 ? ' style="height:' + (100 / STRIPS) + '%"' : "";
+    var cls = "seg" + (i === 0 ? " seg-first" : "") + (i === STRIPS - 1 ? " seg-last" : "");
+    return '<div class="' + cls + '"' + style + ">" + front + back +
+      (i + 1 < STRIPS ? segHTML(i + 1) : "") + "</div>";
+  }
+  flipLayer.innerHTML = '<div class="sheet">' + segHTML(0) + "</div>";
+  var sheetEl = flipLayer.firstElementChild;
+  sheetParts = {
+    sheet: sheetEl,
+    segs: sheetEl.querySelectorAll(".seg"),
+    frontShades: sheetEl.querySelectorAll(".seg-front .seg-shade"),
+    backShades: sheetEl.querySelectorAll(".seg-back .seg-shade"),
+    height: height, sheetT: "",
+    segT: Array(STRIPS).fill(""),
+    frontA: Array(STRIPS).fill(-1),
+    backA: Array(STRIPS).fill(-1),
+    sideKey: "", shadowKey: ""
+  };
+}
+
+function poseSheet(theta, tilt, curlBoost) {
+  var parts = sheetParts;
+  if (!parts) return;
+  var sheetT = "rotateY(" + tilt.toFixed(2) + "deg)";
+  if (sheetT !== parts.sheetT) {
+    parts.sheetT = sheetT;
+    parts.sheet.style.transform = sheetT;
+  }
+  var env = Math.pow(Math.sin(Math.PI * clamp01(theta / 270)), 0.7);
+  var curl = Math.min(0.72, (0.52 + 0.33 * curlBoost) * env);
+  var side = Math.round(0.12 * clamp01(Math.abs(tilt) / 18) * 200) / 200;
+  var sideKey = (tilt < 0 ? -1 : tilt > 0 ? 1 : 0) + ":" + side;
+  if (sideKey !== parts.sideKey) {
+    parts.sideKey = sideKey;
+    var sideGrad = "linear-gradient(90deg, rgba(" + shadeRGB + "," + (tilt < 0 ? side : 0) +
+      "), rgba(" + shadeRGB + ",0) 50%, rgba(" + shadeRGB + "," + (tilt > 0 ? side : 0) + "))";
+    for (var j = 0; j < STRIPS; j++) {
+      if (parts.frontShades[j]) parts.frontShades[j].style.backgroundImage = sideGrad;
+      if (parts.backShades[j]) parts.backShades[j].style.backgroundImage = sideGrad;
+    }
+  }
+  var prevPhi = 0;
+  for (var i = 0; i < STRIPS; i++) {
+    var s = (i + 0.5) / STRIPS;
+    var phi = theta * (1 - curl + curl * Math.pow(s, 1.6));
+    var segT = "rotateX(" + (phi - prevPhi).toFixed(2) + "deg)";
+    if (segT !== parts.segT[i]) {
+      parts.segT[i] = segT;
+      if (parts.segs[i]) parts.segs[i].style.transform = segT;
+    }
+    prevPhi = phi;
+    var sinPhi = Math.abs(Math.sin((phi * Math.PI) / 180));
+    var frontA = Math.round(0.22 * sinPhi * 200) / 200;
+    if (frontA !== parts.frontA[i]) {
+      parts.frontA[i] = frontA;
+      if (parts.frontShades[i]) parts.frontShades[i].style.backgroundColor = "rgba(" + shadeRGB + "," + frontA + ")";
+    }
+    var backA = Math.round(0.09 * sinPhi * 200) / 200;
+    if (backA !== parts.backA[i]) {
+      parts.backA[i] = backA;
+      if (parts.backShades[i]) parts.backShades[i].style.backgroundColor = "rgba(" + shadeRGB + "," + backA + ")";
+    }
+  }
+  var rad = (theta * Math.PI) / 180;
+  var edgeY = parts.height * Math.cos(rad * 0.86);
+  var shadowY = Math.round((clamp(edgeY, 0, parts.height) - 30) * 2) / 2;
+  var shadowX = Math.round(tilt * 1.4 * 2) / 2;
+  var shadowO = theta < 180 ? Math.round(0.7 * Math.sin(rad) * 100) / 100 : 0;
+  var shadowKey = shadowX + ":" + shadowY + ":" + shadowO;
+  if (shadowKey !== parts.shadowKey) {
+    parts.shadowKey = shadowKey;
+    flipShadow.style.transform = "translate(" + shadowX + "px, " + shadowY + "px)";
+    flipShadow.style.opacity = String(shadowO);
+  }
+}
+
+function beginFlip(dir) {
+  if (session) return null;
+  var from = offset, to = from + dir;
+  if (to < MIN_OFFSET || to > MAX_OFFSET) return null;
+  setInfo(false);
+  if (!baseCard.firstElementChild) return null;
+  var height = baseCard.firstElementChild.offsetHeight;
+  renderBase(Math.max(from, to));
+  buildSheet(Math.min(from, to), height);
+  flipLayer.classList.add("on");
+  flipLayer.classList.toggle("behind", dir < 0);
+  session = {
+    from: from, to: to, dir: dir,
+    theta: dir > 0 ? 0 : THETA_MAX,
+    tilt: 0, curl: 0.2, showingTarget: false, raf: 0,
+    fromCount: countInMonth(from), toCount: countInMonth(to)
+  };
+  poseSheet(session.theta, 0, session.curl);
+  return session;
+}
+
+function setSessionTheta(theta) {
+  if (!session) return;
+  session.theta = clamp(theta, 0, THETA_MAX);
+  poseSheet(session.theta, session.tilt, session.curl);
+  flipLayer.classList.toggle("behind", session.theta > 180);
+  var p = session.dir > 0 ? session.theta / THETA_MAX : 1 - session.theta / THETA_MAX;
+  setHero(session.fromCount + (session.toCount - session.fromCount) * smoothstep(p));
+  if (!session.showingTarget && p > 0.5) {
+    session.showingTarget = true;
+    swapCaption(captionFor(session.to));
+  } else if (session.showingTarget && p < 0.38) {
+    session.showingTarget = false;
+    swapCaption(captionFor(session.from));
+  }
+}
+
+function endFlip(complete) {
+  if (!session) return;
+  var landed = complete ? session.to : session.from;
+  session = null;
+  offset = landed;
+  setCaptionNow(captionFor(offset));
+  var listChanged = displayOffset !== offset;
+  displayOffset = offset;
+  renderBase(offset);
+  setHero(countInMonth(offset));
+  flipLayer.classList.remove("on", "behind");
+  flipLayer.innerHTML = "";
+  sheetParts = null;
+  flipShadow.style.opacity = "0";
+  if (listChanged) renderList();
+}
+
+function animateSessionTo(targetTheta, duration, easing, complete) {
+  if (!session) return;
+  var current = session;
+  var startTheta = current.theta, startTilt = current.tilt, startCurl = current.curl;
+  var t0 = null;
+  cancelAnimationFrame(current.raf);
+  function frame(now) {
+    if (session !== current) return;
+    if (t0 === null) t0 = now;
+    var p = clamp01((now - t0) / duration);
+    var e = easing(p);
+    current.tilt = startTilt * (1 - e);
+    current.curl = startCurl + (0.2 - startCurl) * e;
+    setSessionTheta(startTheta + (targetTheta - startTheta) * e);
+    if (p < 1) current.raf = requestAnimationFrame(frame);
+    else endFlip(complete);
+  }
+  current.raf = requestAnimationFrame(frame);
+}
+
+function flip(dir) {
+  if (!beginFlip(dir)) return;
+  var easing = dir > 0
+    ? function (p) { return Math.pow(p, 1.7); }
+    : function (p) { return 1 - Math.pow(1 - p, 1.7); };
+  animateSessionTo(dir > 0 ? THETA_MAX : 0, reduced ? 1 : 850, easing, true);
+}
+
+function jumpToOffset(target) {
+  var clamped = clamp(target, MIN_OFFSET, MAX_OFFSET);
+  var diff = clamped - offset;
+  if (diff === 0 || session) return;
+  if (Math.abs(diff) === 1) { flip(diff); return; }
+  offset = clamped;
+  displayOffset = clamped;
+  setCaptionNow(captionFor(clamped));
+  renderBase(clamped);
+  setHero(countInMonth(clamped));
+  renderList();
+}
+
+function queuePose(theta) {
+  pendingTheta = theta;
+  if (poseRaf) return;
+  poseRaf = requestAnimationFrame(function () {
+    poseRaf = 0;
+    var t = pendingTheta;
+    pendingTheta = null;
+    if (t !== null && session) setSessionTheta(t);
+  });
+}
+function flushPose() {
+  if (poseRaf) cancelAnimationFrame(poseRaf);
+  poseRaf = 0;
+  var t = pendingTheta;
+  pendingTheta = null;
+  if (t !== null && session) setSessionTheta(t);
+}
+
+/* ---------------- drag the page with your finger ---------------- */
+calWrap.addEventListener("pointerdown", function (e) {
+  if (drag || session || sheetState) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  var rect = calWrap.getBoundingClientRect();
+  drag = {
+    id: e.pointerId, startX: e.clientX, startY: e.clientY,
+    grabX: e.clientX - rect.left, rect: rect,
+    locked: false, rubber: false, dir: 0, axis: "y", p: 0, history: []
+  };
+});
+
+function onPointerMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+  if (!drag.locked) {
+    if (Math.hypot(dx, dy) < 9) return;
+    drag.axis = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+    drag.dir = drag.axis === "y" ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
+    drag.locked = true;
+    suppressClick = true;
+    calWrap.classList.add("dragging");
+    try { calWrap.setPointerCapture(drag.id); } catch (err) { /* best effort */ }
+    if (!beginFlip(drag.dir)) drag.rubber = true;
+  }
+  if (drag.rubber) {
+    baseCard.style.transition = "none";
+    baseCard.style.transform = "translate(" + clamp(dx * 0.16, -26, 26).toFixed(1) +
+      "px, " + clamp(dy * 0.16, -26, 26).toFixed(1) + "px)";
+    return;
+  }
+  if (!session) return;
+  var raw, denom;
+  if (drag.axis === "y") {
+    raw = drag.dir > 0 ? -dy - 0.35 * dx : dy + 0.35 * dx;
+    denom = drag.rect.height * 0.86;
+  } else {
+    raw = drag.dir > 0 ? -dx - 0.35 * dy : dx + 0.35 * dy;
+    denom = drag.rect.width * 0.92;
+  }
+  var p = clamp01(Math.max(0, raw - 6) / denom);
+  drag.p = p;
+  var theta = drag.dir > 0 ? p * THETA_MAX : (1 - p) * THETA_MAX;
+  var grabTilt = (0.5 - drag.grabX / drag.rect.width) * 18;
+  var dragTilt = clamp(-dx / drag.rect.width, -1, 1) * 20;
+  var lift = Math.sin((clamp(theta, 0, 180) * Math.PI) / 180);
+  session.tilt = clamp(grabTilt * 0.55 + dragTilt, -24, 24) * lift;
+  session.curl = clamp((Math.abs(dx) / drag.rect.width) * 1.25 + (drag.axis === "x" ? 0.35 : 0.1), 0, 1);
+  queuePose(theta);
+  var now = performance.now();
+  drag.history.push({ t: now, p: p });
+  while (drag.history.length > 2 && now - drag.history[0].t > 120) drag.history.shift();
+}
+
+function endDrag(e, cancelled) {
+  if (!drag || e.pointerId !== drag.id) return;
+  var finished = drag;
+  drag = null;
+  calWrap.classList.remove("dragging");
+  if (!finished.locked) return;
+  if (finished.rubber) {
+    baseCard.style.transition = "transform .38s cubic-bezier(.22,.9,.3,1)";
+    baseCard.style.transform = "";
+    window.setTimeout(function () { baseCard.style.transition = ""; }, 400);
+    return;
+  }
+  if (!session) return;
+  flushPose();
+  var velocity = 0;
+  if (finished.history.length > 1) {
+    var first = finished.history[0], last = finished.history[finished.history.length - 1];
+    if (last.t > first.t) velocity = (last.p - first.p) / (last.t - first.t);
+  }
+  var complete;
+  if (!cancelled && velocity > 0.0018 && finished.p > 0.1) complete = true;
+  else if (!cancelled && velocity < -0.0018 && finished.p < 0.9) complete = false;
+  else complete = finished.p >= 0.42;
+  var target = complete
+    ? (finished.dir > 0 ? THETA_MAX : 0)
+    : (finished.dir > 0 ? 0 : THETA_MAX);
+  var dist = Math.abs(target - session.theta) / THETA_MAX;
+  var duration = reduced ? 1 : clamp((dist * 640) / (1 + Math.abs(velocity) * 900), 150, 640);
+  animateSessionTo(target, duration, function (p) { return 1 - Math.pow(1 - p, 3); }, complete);
+}
+
+window.addEventListener("pointermove", onPointerMove);
+window.addEventListener("pointerup", function (e) { endDrag(e, false); });
+window.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+window.addEventListener("keydown", function (e) {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  if (e.key === "ArrowRight") flip(1);
+  else if (e.key === "ArrowLeft") flip(-1);
+  else if (e.key === "Escape") { closeSheet(); setInfo(false); }
+});
+calWrap.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+calWrap.addEventListener("click", function (e) {
+  if (suppressClick) {
+    suppressClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+    return;
+  }
+  var arrow = e.target.closest("[data-dir]");
+  if (arrow && !arrow.hasAttribute("disabled")) {
+    flip(Number(arrow.getAttribute("data-dir")));
+    return;
+  }
+  var cell = e.target.closest("[data-date]");
+  if (cell && !session) toggleDay(cell.getAttribute("data-date"));
+}, true);
+
+/* ---------------- info popover ---------------- */
+function setInfo(open) {
+  $("infoPop").hidden = !open;
+  $("infoPop").classList.toggle("show", open);
+  $("infoScrim").hidden = !open;
+  $("infoBtn").setAttribute("aria-expanded", String(open));
+}
+function infoOpen() { return !$("infoPop").hidden; }
+$("infoBtn").addEventListener("click", function () { setInfo(!infoOpen()); });
+$("installBtn").addEventListener("click", function () { setInfo(true); });
+$("infoScrim").addEventListener("click", function () { setInfo(false); });
+
+/* ---------------- add / edit sheet ---------------- */
+function openSheet(mode, date, note) {
+  sheetState = { mode: mode, date: date };
+  $("sheetTitle").textContent = mode === "add" ? "添加休息日" : "编辑休息日";
+  $("sheetCard").setAttribute("aria-label", mode === "add" ? "添加休息日" : "编辑休息日");
+  $("sheetSave").textContent = mode === "add" ? "标为休息日" : "保存";
+  $("sheetDelete").hidden = mode !== "edit";
+  $("restDate").value = date;
+  $("restNote").value = note || "";
+  $("sheetError").hidden = true;
+  $("sheetScrim").hidden = false;
+}
+function closeSheet() {
+  sheetState = null;
+  $("sheetScrim").hidden = true;
+}
+$("addBtn").addEventListener("click", function () { openSheet("add", todayKey, ""); });
+$("nextPill").addEventListener("click", function () {
+  var next = nextRestDay();
+  if (next) jumpToOffset(offsetOfKey(next.date, today));
+  else openSheet("add", todayKey, "");
+});
+$("restList").addEventListener("click", function (e) {
+  var row = e.target.closest("[data-edit]");
+  if (!row) return;
+  var date = row.getAttribute("data-edit");
+  openSheet("edit", date, restMap.get(date) || "");
+});
+$("sheetCancel").addEventListener("click", closeSheet);
+$("sheetScrim").addEventListener("click", function (e) {
+  if (e.target === e.currentTarget) closeSheet();
+});
+$("sheetSave").addEventListener("click", function () {
+  if (!sheetState) return;
+  var date = $("restDate").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    var err = $("sheetError");
+    err.textContent = "先选一个日期";
+    err.hidden = false;
+    return;
+  }
+  var note = $("restNote").value.trim().slice(0, 60);
+  var mode = sheetState.mode, original = sheetState.date;
+  closeSheet();
+  if (mode === "edit" && date !== original && restMap.has(original)) {
+    /* Editing moved the rest day to another date: drop the old one. */
+    days = days.filter(function (d) { return d.date !== original; });
+  }
+  upsertDay(date, note);
+  jumpToOffset(offsetOfKey(date, today));
+});
+$("sheetDelete").addEventListener("click", function () {
+  if (!sheetState) return;
+  var date = sheetState.date;
+  closeSheet();
+  deleteDay(date);
+});
+
+/* ---------------- init ---------------- */
+renderBase(0);
+setHero(countInMonth(0));
+setCaptionNow(captionFor(0));
+renderNextPill();
+renderList();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("离线功能未启用", e); });
+}
+</script>
+</body>
+</html>
