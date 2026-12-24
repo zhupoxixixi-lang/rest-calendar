@@ -444,8 +444,8 @@ button.cell:active {
 .cell.weekend {
   color: var(--weekend);
 }
-/* 中国法定节假日：红字 + 节日名小字 + 右上角「休」角标；
-   调休补班：墨色字 + 「补班」小字 + 灰色「班」角标。 */
+/* 中国法定节假日：红字 + 节日名小字 + 右上角节日图标；
+   调休补班：墨色字 + 「补班」小字 + 灰色公文包图标。 */
 .cell.holiday {
   color: var(--hol);
 }
@@ -464,13 +464,13 @@ button.cell:active {
 }
 .hol-badge {
   position: absolute;
-  top: 0;
+  top: 1px;
   right: 1px;
-  font-size: 8px;
-  line-height: 12px;
-  font-weight: 700;
-  padding: 0 3px;
-  border-radius: 4px;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   background: var(--hol-soft);
   color: var(--hol);
   z-index: 3;
@@ -497,7 +497,7 @@ button.cell:active {
   font-size: 14px;
 }
 
-/* A rest day: green tile with 休， date badge in the corner — the same
+/* A rest day: green tile with a coffee cup, date badge in the corner — the same
    slot the subscription icons occupied. */
 .rest-tile {
   position: relative;
@@ -759,7 +759,7 @@ button.cell:active {
   flex: none;
   animation: none;
 }
-/* 法定节假日 / 补班行：不可点，瓷砖用浅底色和休息日的绿瓷砖区分。 */
+/* 法定节假日 / 补班行：不可点，节假日用红瓷砖、补班用灰瓷砖，和休息日的绿瓷砖区分。 */
 .row.static {
   cursor: default;
 }
@@ -776,14 +776,13 @@ button.cell:active {
   font-size: 20px;
   font-weight: 700;
   flex: none;
+  color: #fff;
 }
 .hol-tile {
-  background: var(--hol-soft);
-  color: var(--hol);
+  background: linear-gradient(150deg, #f2665a 0%, #d3362a 100%);
 }
 .work-tile {
-  background: var(--work-soft);
-  color: var(--secondary);
+  background: linear-gradient(150deg, #9a9ca8 0%, #6f7280 100%);
 }
 .row.past .hol-tile,
 .row.past .work-tile {
@@ -831,6 +830,38 @@ button.cell:active {
   color: var(--tertiary);
   font-weight: 550;
 }
+.rest-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rest-row .row {
+  flex: 1;
+  min-width: 0;
+}
+.bell {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--secondary);
+  transition: transform 0.1s;
+}
+.bell:active {
+  transform: scale(0.92);
+}
+.bell.on {
+  background: var(--rest-soft);
+  color: var(--rest-deep);
+}
+@media (prefers-color-scheme: dark) {
+  .bell.on {
+    color: var(--rest);
+  }
+}
 .load-card {
   min-height: 300px;
   display: flex;
@@ -852,7 +883,8 @@ button.cell:active {
   line-height: 1.6;
   color: var(--secondary);
 }
-.row.enter {
+.row.enter,
+.rest-row.enter {
   animation: rowIn 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both;
 }
 @keyframes rowIn {
@@ -1099,6 +1131,7 @@ button.cell:active {
 }
 @media (prefers-reduced-motion: reduce) {
   .row.enter,
+  .rest-row.enter,
   .rest-tile,
   .sheet-card,
   .sheet-scrim {
@@ -1120,7 +1153,8 @@ button.cell:active {
 }
 .install-pill:active { transform: scale(.95); background: var(--pill-active); }
 .install-pill[hidden] { display: none; }
-.info-pop { width: min(300px, calc(100vw - 36px)); }
+.info-pop { width: min(300px, calc(100vw - 36px)); max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; }
+.info-pop b.sub { display: inline; font-size: inherit; margin: 0; }
 .info-pop p { margin: 0 0 8px; }
 .info-pop p:last-child { margin-bottom: 0; }
 .info-pop .steps { margin: 0 0 8px; padding-left: 18px; }
@@ -1136,7 +1170,10 @@ button.cell:active {
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
       添加到主屏幕
     </button>
-    <span id="installSpacer"></span>
+    <button type="button" class="install-pill" id="refreshBtn" hidden>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20.5 3v5h-5"/></svg>
+      <span id="refreshLabel">刷新</span>
+    </button>
     <button type="button" class="nav-btn" id="infoBtn" aria-label="说明" aria-expanded="false">
       <svg width="21" height="21" viewBox="0 0 21 21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="9" />
@@ -1149,8 +1186,10 @@ button.cell:active {
   <div id="infoScrim" hidden style="position:fixed;inset:0;z-index:65"></div>
   <div class="info-pop" id="infoPop" role="note" hidden>
     <b>休班日历</b>
-    <p>点日历上任意一天，就能把它标成休息日，再点一次取消。红色标「休」的是中国法定节假日，灰色标「班」的是调休补班，按国务院公布的安排标到 2027 年。按住日历上下或左右拖动，页面会跟手卷曲翻到上个月 / 下个月；也可以点月份旁的箭头。背景跟随手机系统的浅色 / 深色模式自动切换。</p>
-    <p><b style="display:inline;font-size:inherit;margin:0">放到 iPhone 主屏幕：</b></p>
+    <p>点日历上任意一天，就能把它标成休息日，再点一次取消。红字带节日图标的是中国法定节假日，带公文包图标的是调休补班，按国务院公布的安排标到 2027 年。按住日历上下或左右拖动，页面会跟手卷曲翻到上个月 / 下个月；也可以点月份旁的箭头。背景跟随手机系统的浅色 / 深色模式自动切换。</p>
+    <p><b class="sub">休息提醒：</b>点休息日右边的铃铛，再点「添加到日历」。手机自带的「日历」会在前一晚 18:00 和 22:00（北京时间）弹窗提醒，断网也有效。每个休息日要各点一次；取消休息时，要自己在「日历」里删掉。没弹窗或没声音时，检查「设置」→「通知」→「日历」。</p>
+    <div id="installSteps">
+    <p><b class="sub">放到 iPhone 主屏幕：</b></p>
     <ol class="steps">
       <li>用 Safari 打开这个页面（在微信里要先选「在 Safari 中打开」）</li>
       <li>点分享按钮；没看到时先点「···」，再点「共享」</li>
@@ -1158,6 +1197,7 @@ button.cell:active {
       <li>打开「作为网页 App 打开」，点「添加」</li>
       <li>联网时从桌面图标打开一次，之后断网也能用</li>
     </ol>
+    </div>
     <p>休息日只存在你自己的手机上，不会上传。建议先添加到主屏幕，再开始标记——Safari 里标的和主屏幕图标里标的互不相通；清理 Safari 网站数据也会清掉标记。</p>
   </div>
 
@@ -1345,10 +1385,44 @@ function saveDays() {
   } catch (e) { return false; }
 }
 
+/* ---------------- 前一晚提醒 ----------------
+   iPhone 网页不能自己定时弹通知，所以交给系统「日历」：
+   r/<日期>.ics 由 tools/make_reminders.py 生成，每个文件一个休息日。 */
+var REMINDER_KEY = "xiu-ban-ri-li:reminders:v1";
+var REMINDER_LAST = "2029-12-31";
+function loadReminders() {
+  try {
+    var parsed = JSON.parse(window.localStorage.getItem(REMINDER_KEY));
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) { return {}; }
+}
+function saveReminders() {
+  try { window.localStorage.setItem(REMINDER_KEY, JSON.stringify(reminders)); }
+  catch (e) { showNotice("这台设备没能保存提醒状态"); }
+}
+function hasReminder(date) {
+  var p = parseKey(date);
+  /* 最后一次提醒：前一天北京时间 22:00，即 UTC 14:00。 */
+  return date <= REMINDER_LAST && Date.now() < Date.UTC(p.year, p.month - 1, p.day - 1, 14);
+}
+function reminderHref(date) {
+  var url = new URL("r/" + date + ".ics", window.location.href).href;
+  /* 主屏幕 App 里打不开「添加到日历」，要转到 Safari；这个写法从 iOS 17 起可用。 */
+  var ios = /(?:iPhone|iPad).*? OS (\d+)_/.exec(window.navigator.userAgent);
+  return standalone && ios && Number(ios[1]) >= 17 && url.indexOf("https:") === 0 ? "x-safari-" + url : url;
+}
+function dropReminder(date) {
+  if (!reminders[date]) return;
+  delete reminders[date];
+  saveReminders();
+  if (hasReminder(date)) showNotice("记得在「日历」里删掉这天的提醒");
+}
+
 /* ---------------- state ---------------- */
 var today = localToday();
 var todayKey = dateKey(today.year, today.month, today.day);
 var days = loadDays();
+var reminders = loadReminders();
 var restMap = new Map();
 function rebuildRestMap() {
   restMap = new Map(days.map(function (d) { return [d.date, d.note]; }));
@@ -1386,11 +1460,30 @@ $("rings").innerHTML = Array.from({ length: 11 }, function () {
 /* Show the install pill only when not already running from the home screen. */
 var standalone = window.navigator.standalone === true ||
   window.matchMedia("(display-mode: standalone)").matches;
-if (!standalone) { $("installBtn").hidden = false; $("installSpacer").hidden = true; }
+$("installBtn").hidden = standalone;
+$("refreshBtn").hidden = !standalone;
+$("installSteps").hidden = standalone;
 
 /* ---------------- calendar page HTML ---------------- */
 var CHEV_L = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5 2 7.5l5.5 6"/></svg>';
 var CHEV_R = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5.5 6-5.5 6"/></svg>';
+/* 24×24 线条图标；节日名对应 HOLIDAY_PERIODS 里的 name。 */
+var ICONS = {
+  rest: '<path d="M5 10h11.5v4.5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/><path d="M16.5 11.5h1a2.4 2.4 0 0 1 0 4.8h-1.3"/><path d="M8.7 3.8v2.7M12.8 3.8v2.7"/>',
+  work: '<rect x="3.5" y="8" width="17" height="11.5" rx="2.6"/><path d="M9 8V6.4a1.9 1.9 0 0 1 1.9-1.9h2.2A1.9 1.9 0 0 1 15 6.4V8M3.5 13h17"/>',
+  "元旦": '<path d="M12 3v4.2M12 16.8V21M3 12h4.2M16.8 12H21M5.6 5.6l3 3M15.4 15.4l3 3M18.4 5.6l-3 3M8.6 15.4l-3 3"/>',
+  "春节": '<rect x="4" y="4.5" width="16" height="12" rx="6"/><path d="M12 2v2.5M9.7 4.8c-1.9 3.4-1.9 8 0 11.4M14.3 4.8c1.9 3.4 1.9 8 0 11.4M10.5 16.5v4.5M13.5 16.5v4.5"/>',
+  "清明节": '<path d="M12 20.5v-9"/><path d="M12 14c0-4.2-2.7-6.8-7.8-6.8C4.2 11.6 7 14 12 14z"/><path d="M12 11.5c0-4.2 2.6-7 7.8-7 0 4.6-2.8 7-7.8 7z"/>',
+  "劳动节": '<g transform="rotate(45 12 12)"><rect x="6" y="3" width="12" height="6.5" rx="1.8"/><path d="M12 9.5V21.5"/></g>',
+  "端午节": '<path d="M10.5 4.8a1.75 1.75 0 0 1 3 0l7 12.3a1.75 1.75 0 0 1-1.5 2.6H5a1.75 1.75 0 0 1-1.5-2.6z"/><path d="M7.3 10.5l9.7 9.2M16.7 10.5L7 19.7"/>',
+  "中秋节": '<path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.7 6.7 0 0 0 10.2 10.2z"/><path d="M17 4v4M15 6h4"/>',
+  "国庆节": '<path d="M6 21.5V3.5"/><path d="M6 4.8c4-2.2 7.5 2 13 0v9.2c-5.5 2-9-2.2-13 0"/>',
+  bell: '<path d="M6.5 10.5a5.5 5.5 0 0 1 11 0c0 4.7 1.8 6 1.8 6H4.7s1.8-1.3 1.8-6z"/><path d="M10 19.8a2.2 2.2 0 0 0 4 0"/>'
+};
+function icon(name, size, weight) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' +
+    weight + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
+}
 var CHECK = '<span class="check-badge"><svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 4.2 2.6 2.6L9 1.2"/></svg></span>';
 
 function calendarHTML(off, interactive) {
@@ -1416,7 +1509,7 @@ function calendarHTML(off, interactive) {
       var isToday = dayNum === m.today;
       var hol = holidayOf(key);
       var badge = hol
-        ? '<span class="hol-badge' + (hol.kind === "workday" ? " work" : "") + '">' + (hol.kind === "workday" ? "班" : "休") + "</span>"
+        ? '<span class="hol-badge' + (hol.kind === "workday" ? " work" : "") + '">' + icon(hol.kind === "workday" ? "work" : hol.name, 11, 2.4) + "</span>"
         : "";
       var holLabel = hol
         ? '<span class="hol-name' + (hol.kind === "workday" ? " work" : "") + '">' + (hol.kind === "workday" ? "补班" : hol.name) + "</span>"
@@ -1424,7 +1517,7 @@ function calendarHTML(off, interactive) {
       var inner;
       if (isRest) {
         var past = key < todayKey;
-        inner = '<span class="rest-tile' + (past ? " past" : "") + (isToday ? " is-today" : "") + '">休' +
+        inner = '<span class="rest-tile' + (past ? " past" : "") + (isToday ? " is-today" : "") + '">' + icon("rest", 24, 2) +
           (past ? CHECK : "") + '<span class="date-badge">' + dayNum + "</span></span>" + badge;
       } else if (isToday) {
         inner = '<span class="today' + (hol ? " small" : "") + '">' + dayNum + "</span>" + holLabel + badge;
@@ -1497,7 +1590,7 @@ function showNotice(text) {
   el.textContent = text;
   el.hidden = false;
   window.clearTimeout(noticeTimer);
-  noticeTimer = window.setTimeout(function () { el.hidden = true; }, 2600);
+  noticeTimer = window.setTimeout(function () { el.hidden = true; }, 4000);
 }
 
 function nextRestDay() {
@@ -1561,7 +1654,7 @@ function renderList() {
     if (item.kind === "period") {
       var pastP = item.period.to < todayKey;
       return '<div class="row static enter' + (pastP ? " past" : "") + '"' + delay + ">" +
-        '<span class="hol-tile" aria-hidden="true">假</span>' +
+        '<span class="hol-tile" aria-hidden="true">' + icon(item.period.name, 25, 1.9) + "</span>" +
         '<span class="row-main"><span class="row-name" style="display:block">' +
         periodRangeLabel(item.period) + " · " + item.period.name + "</span>" +
         '<span class="row-note" style="display:block">法定节假日 · 共 ' +
@@ -1571,21 +1664,27 @@ function renderList() {
     if (item.kind === "work") {
       var pastW = item.date < todayKey;
       return '<div class="row static enter' + (pastW ? " past" : "") + '"' + delay + ">" +
-        '<span class="work-tile" aria-hidden="true">班</span>' +
+        '<span class="work-tile" aria-hidden="true">' + icon("work", 25, 1.9) + "</span>" +
         '<span class="row-main"><span class="row-name" style="display:block">' +
         monthDayLabel(item.date, today) + " · " + weekdayName(item.date) + "</span>" +
         '<span class="row-note" style="display:block">' + item.name + "调休补班</span></span>" +
         '<span class="row-when work">' + relativeLabel(item.date, todayKey, "已过") + "</span></div>";
     }
     var day = item.day, past = day.date < todayKey;
-    return '<button type="button" class="row enter' + (past ? " past" : "") + '"' + delay +
+    var canRemind = hasReminder(day.date), reminded = canRemind && !!reminders[day.date];
+    var note = day.note || (!canRemind ? "" : reminded ? "前一晚 18:00、22:00 提醒" : "点铃铛，前一晚提醒你");
+    return '<div class="rest-row enter"' + delay + '><button type="button" class="row' + (past ? " past" : "") + '"' +
       ' data-edit="' + day.date + '" aria-label="' + monthDayLabel(day.date, today) + " " +
       weekdayName(day.date) + '，休息日，点击编辑">' +
-      '<span class="rest-tile' + (past ? " past" : "") + '" aria-hidden="true">休</span>' +
+      '<span class="rest-tile' + (past ? " past" : "") + '" aria-hidden="true">' + icon("rest", 28, 1.9) + "</span>" +
       '<span class="row-main"><span class="row-name" style="display:block">' +
       monthDayLabel(day.date, today) + " · " + weekdayName(day.date) + "</span>" +
-      (day.note ? '<span class="row-note" style="display:block">' + esc(day.note) + "</span>" : "") +
-      '</span><span class="row-when">' + relativeLabel(day.date, todayKey) + "</span></button>";
+      (note ? '<span class="row-note" style="display:block">' + esc(note) + "</span>" : "") +
+      '</span><span class="row-when">' + relativeLabel(day.date, todayKey) + "</span></button>" +
+      (canRemind
+        ? '<a class="bell' + (reminded ? " on" : "") + '" data-remind="' + day.date + '" href="' + reminderHref(day.date) +
+          '" aria-label="' + (reminded ? "已打开过日历，再次添加提醒" : "添加前一晚 18:00 和 22:00 的提醒") + '">' + icon("bell", 20, 2) + "</a>"
+        : "") + "</div>";
   }).join("");
   list.scrollTop = 0;
 }
@@ -1607,6 +1706,7 @@ function toggleDay(date) {
     ? days.filter(function (d) { return d.date !== date; })
     : days.concat([{ date: date, note: "" }]).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   if (!saveDays()) showNotice("这台设备没能保存标记");
+  if (exists) dropReminder(date);
   refreshAll();
 }
 function upsertDay(date, note) {
@@ -1625,6 +1725,7 @@ function upsertDay(date, note) {
 function deleteDay(date) {
   days = days.filter(function (d) { return d.date !== date; });
   if (!saveDays()) showNotice("这台设备没能保存标记");
+  dropReminder(date);
   refreshAll();
 }
 
@@ -1953,6 +2054,40 @@ $("infoBtn").addEventListener("click", function () { setInfo(!infoOpen()); });
 $("installBtn").addEventListener("click", function () { setInfo(true); });
 $("infoScrim").addEventListener("click", function () { setInfo(false); });
 
+/* ---------------- 刷新（主屏幕 App 没有浏览器的刷新按钮） ---------------- */
+var REFRESHED_KEY = "rest-calendar:refreshed", REFRESH_TIMEOUT_MS = 15000;
+function refreshApp() {
+  var button = $("refreshBtn"), label = $("refreshLabel");
+  var controller = new AbortController();
+  var timer = window.setTimeout(function () { controller.abort(); }, REFRESH_TIMEOUT_MS);
+  button.disabled = true;
+  label.textContent = "刷新中…";
+  /* 先确认新页面能完整下载，再重新载入，避免断网时丢掉现有页面。 */
+  window.fetch("./", { cache: "reload", signal: controller.signal })
+    .then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.text();
+    })
+    .then(function () {
+      try { window.sessionStorage.setItem(REFRESHED_KEY, "1"); } catch (e) { /* 只影响刷新后的提示 */ }
+      window.location.reload();
+    })
+    .catch(function () {
+      button.disabled = false;
+      label.textContent = "刷新";
+      showNotice("没连上网络，请稍后再刷新");
+    })
+    .finally(function () { window.clearTimeout(timer); });
+}
+$("refreshBtn").addEventListener("click", refreshApp);
+function noticeAfterRefresh() {
+  try {
+    if (!window.sessionStorage.getItem(REFRESHED_KEY)) return;
+    window.sessionStorage.removeItem(REFRESHED_KEY);
+  } catch (e) { return; }
+  showNotice("已刷新");
+}
+
 /* ---------------- add / edit sheet ---------------- */
 function openSheet(mode, date, note) {
   sheetState = { mode: mode, date: date };
@@ -1976,6 +2111,14 @@ $("nextPill").addEventListener("click", function () {
   else openSheet("add", todayKey, "");
 });
 $("restList").addEventListener("click", function (e) {
+  var bell = e.target.closest("[data-remind]");
+  if (bell) {
+    reminders[bell.getAttribute("data-remind")] = true;
+    saveReminders();
+    /* 等链接先打开，再重画列表。 */
+    window.setTimeout(renderList, 800);
+    return;
+  }
   var row = e.target.closest("[data-edit]");
   if (!row) return;
   var date = row.getAttribute("data-edit");
@@ -2000,6 +2143,7 @@ $("sheetSave").addEventListener("click", function () {
   if (mode === "edit" && date !== original && restMap.has(original)) {
     /* Editing moved the rest day to another date: drop the old one. */
     days = days.filter(function (d) { return d.date !== original; });
+    dropReminder(original);
   }
   upsertDay(date, note);
   jumpToOffset(offsetOfKey(date, today));
@@ -2017,6 +2161,7 @@ setHero(countInMonth(0));
 setCaptionNow(captionFor(0));
 renderNextPill();
 renderList();
+noticeAfterRefresh();
 window.calendarReady = true;
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
