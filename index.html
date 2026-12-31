@@ -91,6 +91,8 @@
   --rest: #2fae4e;
   --rest-deep: #1f8f3e;
   --rest-soft: #e7f6ec;
+  --rest-past: #8ed1a0;
+  --hover-blob: #f0f0f4;
   --weekend: #d94f4f;
   --hol: #d92d20;
   --hol-soft: #fdecea;
@@ -152,6 +154,8 @@
     --rest: #34c759;
     --rest-deep: #28a745;
     --rest-soft: rgba(52, 199, 89, 0.16);
+    --rest-past: #246837;
+    --hover-blob: #2c2c2e;
     --weekend: #ff7a72;
     --hol: #ff6b61;
     --hol-soft: rgba(255, 107, 97, 0.16);
@@ -410,6 +414,37 @@ button {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
 }
+.grid-stage {
+  position: relative;
+}
+.grid-stage .grid {
+  position: relative;
+  z-index: 2;
+}
+/* Bleed prevents Gaussian blur from clipping at outer grid boundaries */
+.liquid-canvas,
+.liquid-svg-fallback {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  pointer-events: none;
+  display: block;
+  z-index: 1;
+}
+.liquid-svg-fallback {
+  display: none;
+}
+.liquid-static-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+  z-index: 1;
+  overflow: visible;
+}
 .weekdays div {
   text-align: center;
   font-size: 11.5px;
@@ -423,7 +458,7 @@ button {
   opacity: 0.75;
 }
 .cell {
-  height: 42.5px;
+  height: 43px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -434,9 +469,54 @@ button {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   border-radius: 12px;
+  transition: color 0.15s ease;
 }
-button.cell:active {
-  background: var(--pill);
+.cell.is-rest {
+  color: #ffffff;
+  font-weight: 650;
+}
+.cell.is-rest.is-past {
+  color: rgba(255, 255, 255, 0.92);
+}
+.cell.is-rest .hol-name,
+.cell.is-rest .hol-name.work {
+  color: rgba(255, 255, 255, 0.88);
+}
+.cell.is-rest .hol-badge,
+.cell.is-rest .hol-badge.work {
+  top: 4px;
+  right: 4px;
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+.rest-today-ring {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.8px rgba(255, 255, 255, 0.9);
+  line-height: 1;
+}
+.rest-today-ring.small {
+  width: 23px;
+  height: 23px;
+  font-size: 13.5px;
+}
+.rest-past-dot {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 3;
 }
 .cell.out {
   color: var(--out);
@@ -458,14 +538,15 @@ button.cell:active {
   font-weight: 600;
   color: var(--hol);
   white-space: nowrap;
+  transition: color 0.15s ease;
 }
 .hol-name.work {
   color: var(--tertiary);
 }
 .hol-badge {
   position: absolute;
-  top: 1px;
-  right: 1px;
+  top: 2px;
+  right: 2px;
   width: 15px;
   height: 15px;
   display: grid;
@@ -474,14 +555,15 @@ button.cell:active {
   background: var(--hol-soft);
   color: var(--hol);
   z-index: 3;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 .hol-badge.work {
   background: var(--work-soft);
   color: var(--secondary);
 }
 .cell .today {
-  width: 37px;
-  height: 37px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--today-bg);
   color: var(--today-text);
@@ -492,8 +574,8 @@ button.cell:active {
 }
 /* 今天正好是节假日/补班时圆圈缩小，给下面的小字让位。 */
 .cell .today.small {
-  width: 29px;
-  height: 29px;
+  width: 28px;
+  height: 28px;
   font-size: 14px;
 }
 
@@ -662,7 +744,10 @@ button.cell:active {
 .seg-front .cell .today {
   box-shadow: none;
 }
-.seg-front .arrow-btn {
+.seg-front .arrow-btn,
+.seg-front .cell,
+.seg-front .hol-name,
+.seg-front .hol-badge {
   transition: none;
 }
 .seg-back {
@@ -1089,7 +1174,16 @@ button.cell:active {
     font-size: 40px;
   }
   .cell {
-    height: 37.5px;
+    height: 38px;
+  }
+  .rest-today-ring {
+    width: 25px;
+    height: 25px;
+  }
+  .rest-today-ring.small {
+    width: 21px;
+    height: 21px;
+    font-size: 12.5px;
   }
   .rest-tile {
     width: 32px;
@@ -1435,10 +1529,18 @@ var session = null, drag = null, suppressClick = false;
 var sheetState = null;
 var lastHero = -1, renderedBase = null, sheetParts = null;
 var pendingTheta = null, poseRaf = 0, captionTimer = 0, noticeTimer = 0;
-var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var shadeRGB = window.matchMedia("(prefers-color-scheme: dark)").matches ? "0,0,0" : "32,32,54";
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
-  shadeRGB = e.matches ? "0,0,0" : "32,32,54";
+var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+var isDark = darkQuery.matches;
+var reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+var reduced = reducedQuery.matches;
+var shadeRGB = isDark ? "0,0,0" : "32,32,54";
+darkQuery.addEventListener("change", function (e) {
+  isDark = e.matches;
+  shadeRGB = isDark ? "0,0,0" : "32,32,54";
+  if (liquid) liquid.refreshPalette();
+});
+reducedQuery.addEventListener("change", function (e) {
+  reduced = e.matches;
 });
 
 function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
@@ -1485,8 +1587,179 @@ function icon(name, size, weight) {
     weight + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
 }
 var CHECK = '<span class="check-badge"><svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 4.2 2.6 2.6L9 1.2"/></svg></span>';
+var PAST_CHECK = '<span class="rest-past-dot" aria-hidden="true"><svg width="8" height="7" viewBox="0 0 10 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 4.2 2.6 2.6L9 1.2"/></svg></span>';
 
-function calendarHTML(off, interactive) {
+function cellContent(m, dayNum, col) {
+  var key = dateKey(m.year, m.month, dayNum);
+  var isRest = restMap.has(key);
+  var isToday = dayNum === m.today;
+  var past = key < todayKey;
+  var weekend = col === 0 || col === 6;
+  var hol = holidayOf(key);
+  var badge = hol
+    ? '<span class="hol-badge' + (hol.kind === "workday" ? " work" : "") + '">' + icon(hol.kind === "workday" ? "work" : hol.name, 11, 2.4) + "</span>"
+    : "";
+  var holLabel = hol
+    ? '<span class="hol-name' + (hol.kind === "workday" ? " work" : "") + '">' + (hol.kind === "workday" ? "补班" : hol.name) + "</span>"
+    : "";
+  var inner;
+  if (isRest) {
+    var numPart = isToday
+      ? '<span class="rest-today-ring' + (hol ? " small" : "") + '">' + dayNum + "</span>"
+      : (hol ? '<span class="dnum">' + dayNum + "</span>" : String(dayNum));
+    inner = (past ? PAST_CHECK : "") + numPart + holLabel + badge;
+  } else if (isToday) {
+    inner = '<span class="today' + (hol ? " small" : "") + '">' + dayNum + "</span>" + holLabel + badge;
+  } else if (hol) {
+    inner = '<span class="dnum">' + dayNum + "</span>" + holLabel + badge;
+  } else {
+    inner = String(dayNum);
+  }
+  var cls = "cell" +
+    (isRest ? " is-rest" + (past ? " is-past" : "") : "") +
+    (weekend && !isRest && !isToday && (!hol || hol.kind !== "workday") ? " weekend" : "") +
+    (hol && hol.kind === "holiday" && !isRest && !isToday ? " holiday" : "");
+  var holText = hol ? (hol.kind === "workday" ? "，" + hol.name + "补班" : "，" + hol.name + "假期") : "";
+  var label = m.month + "月" + dayNum + "日 " + weekdayName(key) + (isToday ? "，今天" : "") + holText +
+    (isRest ? "，休息日，点击取消" : "，点击标为休息日");
+  return { key: key, cls: cls, inner: inner, label: label, isRest: isRest };
+}
+
+/* Filter-free exact merged vector SVG for the 18 curling 3D flip strips */
+function buildStaticMergedPath(gridMask, fullMask, colPitch, rowPitch, gapX, gapY, radius, isSameGroup) {
+  var gx = gapX * 0.5, gy = gapY * 0.5;
+  var cellW = colPitch - gapX, cellH = rowPitch - gapY;
+  var r = Math.min(radius, cellW * 0.45, cellH * 0.45);
+  var d = "";
+
+  function roundRectPath(x, y, w, h, rtl, rtr, rbr, rbl) {
+    return "M" + (x + rtl).toFixed(2) + "," + y.toFixed(2) +
+      "H" + (x + w - rtr).toFixed(2) +
+      (rtr > 0 ? "A" + rtr.toFixed(2) + "," + rtr.toFixed(2) + " 0 0 1 " + (x + w).toFixed(2) + "," + (y + rtr).toFixed(2) : "") +
+      "V" + (y + h - rbr).toFixed(2) +
+      (rbr > 0 ? "A" + rbr.toFixed(2) + "," + rbr.toFixed(2) + " 0 0 1 " + (x + w - rbr).toFixed(2) + "," + (y + h).toFixed(2) : "") +
+      "H" + (x + rbl).toFixed(2) +
+      (rbl > 0 ? "A" + rbl.toFixed(2) + "," + rbl.toFixed(2) + " 0 0 1 " + x.toFixed(2) + "," + (y + h - rbl).toFixed(2) : "") +
+      "V" + (y + rtl).toFixed(2) +
+      (rtl > 0 ? "A" + rtl.toFixed(2) + "," + rtl.toFixed(2) + " 0 0 1 " + (x + rtl).toFixed(2) + "," + y.toFixed(2) : "") +
+      "Z";
+  }
+
+  for (var row = 0; row < 6; row++) {
+    for (var col = 0; col < 7; col++) {
+      var idx = row * 7 + col;
+      if (!gridMask[idx]) continue;
+      var hasL = col > 0 && fullMask[idx - 1];
+      var hasR = col < 6 && fullMask[idx + 1];
+      var hasT = row > 0 && fullMask[idx - 7];
+      var hasB = row < 5 && fullMask[idx + 7];
+      var x = col * colPitch + gx;
+      var y = row * rowPitch + gy;
+      d += roundRectPath(
+        x, y, cellW, cellH,
+        (!hasT && !hasL) ? r : 0,
+        (!hasT && !hasR) ? r : 0,
+        (!hasB && !hasR) ? r : 0,
+        (!hasB && !hasL) ? r : 0
+      );
+
+      /* Horizontal bridges (full seam for same-group, half-seam for cross past/future seam) */
+      if (col < 6 && fullMask[idx + 1]) {
+        var bx = x + cellW - 0.5;
+        var bw = isSameGroup(idx, idx + 1) ? gapX + 1.0 : gapX * 0.5 + 0.8;
+        d += "M" + bx.toFixed(2) + "," + y.toFixed(2) + "h" + bw.toFixed(2) + "v" + cellH.toFixed(2) + "h-" + bw.toFixed(2) + "Z";
+      }
+      if (col > 0 && fullMask[idx - 1] && !isSameGroup(idx, idx - 1)) {
+        var bxL = col * colPitch - 0.3;
+        var bwL = gx + 0.8;
+        d += "M" + bxL.toFixed(2) + "," + y.toFixed(2) + "h" + bwL.toFixed(2) + "v" + cellH.toFixed(2) + "h-" + bwL.toFixed(2) + "Z";
+      }
+      /* Vertical bridges */
+      if (row < 5 && fullMask[idx + 7]) {
+        var by = y + cellH - 0.5;
+        var bh = isSameGroup(idx, idx + 7) ? gapY + 1.0 : gapY * 0.5 + 0.8;
+        d += "M" + x.toFixed(2) + "," + by.toFixed(2) + "h" + cellW.toFixed(2) + "v" + bh.toFixed(2) + "h-" + cellW.toFixed(2) + "Z";
+      }
+      if (row > 0 && fullMask[idx - 7] && !isSameGroup(idx, idx - 7)) {
+        var byT = row * rowPitch - 0.3;
+        var bhT = gy + 0.8;
+        d += "M" + x.toFixed(2) + "," + byT.toFixed(2) + "h" + cellW.toFixed(2) + "v" + bhT.toFixed(2) + "h-" + cellW.toFixed(2) + "Z";
+      }
+    }
+  }
+
+  /* Concave inner fillets at every 90-degree L-corner (3 of 4 cells in a 2x2 quad) */
+  var fr = r * 0.92;
+  for (var r2 = 0; r2 < 5; r2++) {
+    for (var c2 = 0; c2 < 6; c2++) {
+      var tl = r2 * 7 + c2, tr = tl + 1, bl = tl + 7, br = bl + 1;
+      var cCount = (fullMask[tl] ? 1 : 0) + (fullMask[tr] ? 1 : 0) + (fullMask[bl] ? 1 : 0) + (fullMask[br] ? 1 : 0);
+      if (cCount !== 3) continue;
+      /* Assign fillet to the group of the corner's pivot cell */
+      var xL = (c2 + 1) * colPitch - gx;
+      var xR = (c2 + 1) * colPitch + gx;
+      var yT = (r2 + 1) * rowPitch - gy;
+      var yB = (r2 + 1) * rowPitch + gy;
+      if (!fullMask[tl] && gridMask[br]) {
+        d += "M" + xR.toFixed(2) + "," + yB.toFixed(2) + "H" + (xR - fr).toFixed(2) +
+          "A" + fr.toFixed(2) + "," + fr.toFixed(2) + " 0 0 0 " + xR.toFixed(2) + "," + (yB - fr).toFixed(2) + "Z";
+      } else if (!fullMask[tr] && gridMask[bl]) {
+        d += "M" + xL.toFixed(2) + "," + yB.toFixed(2) + "V" + (yB - fr).toFixed(2) +
+          "A" + fr.toFixed(2) + "," + fr.toFixed(2) + " 0 0 0 " + (xL + fr).toFixed(2) + "," + yB.toFixed(2) + "Z";
+      } else if (!fullMask[bl] && gridMask[tr]) {
+        d += "M" + xR.toFixed(2) + "," + yT.toFixed(2) + "V" + (yT + fr).toFixed(2) +
+          "A" + fr.toFixed(2) + "," + fr.toFixed(2) + " 0 0 0 " + (xR - fr).toFixed(2) + "," + yT.toFixed(2) + "Z";
+      } else if (!fullMask[br] && gridMask[tl]) {
+        d += "M" + xL.toFixed(2) + "," + yT.toFixed(2) + "H" + (xL + fr).toFixed(2) +
+          "A" + fr.toFixed(2) + "," + fr.toFixed(2) + " 0 0 0 " + xL.toFixed(2) + "," + (yT + fr).toFixed(2) + "Z";
+      }
+    }
+  }
+  return d;
+}
+
+function staticMergedSVG(off, gridW, gridH) {
+  var m = monthInfo(off, today);
+  var fullMask = new Array(42).fill(false);
+  var pastMask = new Array(42).fill(false);
+  var futureMask = new Array(42).fill(false);
+  var anyRest = false;
+  for (var i = 0; i < 42; i++) {
+    var dayNum = i - m.firstWeekday + 1;
+    if (dayNum >= 1 && dayNum <= m.days) {
+      var key = dateKey(m.year, m.month, dayNum);
+      if (restMap.has(key)) {
+        anyRest = true;
+        fullMask[i] = true;
+        if (key < todayKey) pastMask[i] = true;
+        else futureMask[i] = true;
+      }
+    }
+  }
+  if (!anyRest) return "";
+  var w = gridW > 0 ? gridW : 322;
+  var h = gridH > 0 ? gridH : 258;
+  var colPitch = w / 7;
+  var rowPitch = h / 6;
+  var minPitch = Math.min(colPitch, rowPitch);
+  var gapX = Math.max(3, minPitch * 0.085);
+  var gapY = Math.max(3, rowPitch * 0.09);
+  var radius = minPitch * 0.30;
+
+  var pastD = buildStaticMergedPath(pastMask, fullMask, colPitch, rowPitch, gapX, gapY, radius, function (a, b) {
+    return pastMask[a] && pastMask[b];
+  });
+  var futureD = buildStaticMergedPath(futureMask, fullMask, colPitch, rowPitch, gapX, gapY, radius, function (a, b) {
+    return futureMask[a] && futureMask[b];
+  });
+
+  return '<svg class="liquid-static-svg" viewBox="0 0 ' + w.toFixed(1) + " " + h.toFixed(1) + '" aria-hidden="true">' +
+    (pastD ? '<path d="' + pastD + '" fill="var(--rest-past)"/>' : "") +
+    (futureD ? '<path d="' + futureD + '" fill="var(--rest)"/>' : "") +
+    "</svg>";
+}
+
+function calendarHTML(off, interactive, flipGridW, flipGridH) {
   var m = monthInfo(off, today);
   var prevDisabled = off <= MIN_OFFSET, nextDisabled = off >= MAX_OFFSET;
   var arrows = interactive
@@ -1498,54 +1771,720 @@ function calendarHTML(off, interactive) {
   var cells = "";
   for (var i = 0; i < 42; i++) {
     var dayNum = i - m.firstWeekday + 1;
-    var weekend = i % 7 === 0 || i % 7 === 6;
     if (dayNum < 1) {
       cells += '<div class="cell out">' + (m.prevDays + dayNum) + "</div>";
     } else if (dayNum > m.days) {
       cells += '<div class="cell out">' + (dayNum - m.days) + "</div>";
     } else {
-      var key = dateKey(m.year, m.month, dayNum);
-      var isRest = restMap.has(key);
-      var isToday = dayNum === m.today;
-      var hol = holidayOf(key);
-      var badge = hol
-        ? '<span class="hol-badge' + (hol.kind === "workday" ? " work" : "") + '">' + icon(hol.kind === "workday" ? "work" : hol.name, 11, 2.4) + "</span>"
-        : "";
-      var holLabel = hol
-        ? '<span class="hol-name' + (hol.kind === "workday" ? " work" : "") + '">' + (hol.kind === "workday" ? "补班" : hol.name) + "</span>"
-        : "";
-      var inner;
-      if (isRest) {
-        var past = key < todayKey;
-        inner = '<span class="rest-tile' + (past ? " past" : "") + (isToday ? " is-today" : "") + '">' + icon("rest", 24, 2) +
-          (past ? CHECK : "") + '<span class="date-badge">' + dayNum + "</span></span>" + badge;
-      } else if (isToday) {
-        inner = '<span class="today' + (hol ? " small" : "") + '">' + dayNum + "</span>" + holLabel + badge;
-      } else if (hol) {
-        inner = '<span class="dnum">' + dayNum + "</span>" + holLabel + badge;
-      } else {
-        inner = String(dayNum);
-      }
-      var cls = "cell" +
-        (weekend && !isRest && !isToday && (!hol || hol.kind !== "workday") ? " weekend" : "") +
-        (hol && hol.kind === "holiday" && !isRest && !isToday ? " holiday" : "");
+      var info = cellContent(m, dayNum, i % 7);
       if (interactive) {
-        var holText = hol ? (hol.kind === "workday" ? "，" + hol.name + "补班" : "，" + hol.name + "假期") : "";
-        var label = m.month + "月" + dayNum + "日 " + weekdayName(key) + (isToday ? "，今天" : "") + holText +
-          (isRest ? "，休息日，点击取消" : "，点击标为休息日");
-        cells += '<button type="button" class="' + cls + '" data-date="' + key + '" aria-label="' + label + '">' + inner + "</button>";
+        cells += '<button type="button" class="' + info.cls + '" data-date="' + info.key +
+          '" data-idx="' + i + '" aria-pressed="' + (info.isRest ? "true" : "false") +
+          '" aria-label="' + info.label + '">' + info.inner + "</button>";
       } else {
-        cells += '<div class="' + cls + '">' + inner + "</div>";
+        cells += '<div class="' + info.cls + '">' + info.inner + "</div>";
       }
     }
   }
   var weekdays = ["日", "一", "二", "三", "四", "五", "六"].map(function (d, i) {
     return "<div" + (i === 0 || i === 6 ? ' class="weekend"' : "") + ">" + d + "</div>";
   }).join("");
+  var liquidLayer = interactive
+    ? '<canvas class="liquid-canvas" id="liquidCanvas" aria-hidden="true"></canvas>' +
+      '<svg class="liquid-svg-fallback" id="liquidSvgFallback" aria-hidden="true">' +
+      '<defs><filter id="rcGooFilter" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur id="rcGooBlur" in="SourceGraphic" stdDeviation="7" result="blur"/>' +
+      '<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 38 -19" result="goo"/>' +
+      '</filter></defs>' +
+      '<g id="rcSvgHover" filter="url(#rcGooFilter)" fill="var(--hover-blob)"></g>' +
+      '<g id="rcSvgPast" filter="url(#rcGooFilter)" fill="var(--rest-past)"></g>' +
+      '<g id="rcSvgFuture" filter="url(#rcGooFilter)" fill="var(--rest)"></g>' +
+      '</svg>'
+    : staticMergedSVG(off, flipGridW, flipGridH);
+
   return '<div class="cal-card"><div class="cal-head"><div class="cal-month">' + m.month +
     '月<span class="yr">' + m.year + '</span></div><div class="cal-arrows">' + arrows +
-    '</div></div><div class="weekdays">' + weekdays + '</div><div class="grid">' + cells + "</div></div>";
+    '</div></div><div class="weekdays">' + weekdays + '</div><div class="grid-stage">' +
+    liquidLayer + '<div class="grid"' + (interactive ? ' id="calGrid"' : "") + ">" + cells + "</div></div></div>";
 }
+
+/* ---------------- WebGL2 liquid melting engine (with SVG fallback) ---------------- */
+function createLiquidEngine() {
+  var COLS = 7, ROWS = 6, BLEED = 24;
+  var gridEl = null, canvasEl = null, svgEl = null, svgHoverG = null, svgPastG = null, svgFutureG = null, svgBlurEl = null;
+  var gl = null, glRenderer = null, resizeObserver = null;
+  var activeMonthOffset = null;
+  var rafId = 0, lastTime = 0;
+
+  var metrics = {
+    gridW: 322, gridH: 258, colPitch: 46, rowPitch: 43,
+    cellW: 42, cellH: 39, gapX: 4, gapY: 4, sigma: 7.0,
+    dpr: 1, canvasCssW: 370, canvasCssH: 306
+  };
+
+  var palette = {
+    rest: [47 / 255, 174 / 255, 78 / 255],
+    past: [142 / 255, 209 / 255, 160 / 255],
+    hover: [240 / 255, 240 / 255, 244 / 255]
+  };
+
+  function parseHexRgb(hex, fallback) {
+    var s = (hex || "").trim();
+    var m = /^#([0-9a-f]{6})$/i.exec(s);
+    if (!m) return fallback;
+    var n = parseInt(m[1], 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function refreshPalette() {
+    var cs = window.getComputedStyle(document.documentElement);
+    palette.rest = parseHexRgb(cs.getPropertyValue("--rest"), isDark ? [52 / 255, 199 / 255, 89 / 255] : [47 / 255, 174 / 255, 78 / 255]);
+    palette.past = parseHexRgb(cs.getPropertyValue("--rest-past"), isDark ? [36 / 255, 104 / 255, 55 / 255] : [142 / 255, 209 / 255, 160 / 255]);
+    palette.hover = parseHexRgb(cs.getPropertyValue("--hover-blob"), isDark ? [44 / 255, 44 / 255, 46 / 255] : [240 / 255, 240 / 255, 244 / 255]);
+    wake();
+  }
+
+  var slots = [];
+  for (var i = 0; i < COLS * ROWS; i++) {
+    slots.push({
+      index: i, col: i % COLS, row: Math.floor(i / COLS),
+      inMonth: false, date: "", selected: false, isPast: false,
+      p: 0, v: 0, ox: 0, oy: 0, expanding: false
+    });
+  }
+
+  var hover = {
+    active: false, slotIndex: -1, scale: 0, scaleV: 0,
+    leadX: 0, leadY: 0, leadVx: 0, leadVy: 0,
+    trailX: 0, trailY: 0, trailVx: 0, trailVy: 0,
+    targetX: 0, targetY: 0, hasPosition: false
+  };
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothRange(e0, e1, x) {
+    var t = clamp01((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  }
+  function slotCenter(col, row) {
+    return { x: (col + 0.5) * metrics.colPitch, y: (row + 0.5) * metrics.rowPitch };
+  }
+
+  function initWebGL2(glCtx) {
+    function compile(type, src) {
+      var sh = glCtx.createShader(type);
+      glCtx.shaderSource(sh, src);
+      glCtx.compileShader(sh);
+      if (!glCtx.getShaderParameter(sh, glCtx.COMPILE_STATUS)) return null;
+      return sh;
+    }
+    function link(vsSrc, fsSrc) {
+      var vs = compile(glCtx.VERTEX_SHADER, vsSrc);
+      var fs = compile(glCtx.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      var prog = glCtx.createProgram();
+      glCtx.attachShader(prog, vs);
+      glCtx.attachShader(prog, fs);
+      glCtx.linkProgram(prog);
+      if (!glCtx.getProgramParameter(prog, glCtx.LINK_STATUS)) return null;
+      return prog;
+    }
+
+    var shapeVS = "#version 300 es\n" +
+      "layout(location=0) in vec2 aQuad;\n" +
+      "layout(location=1) in vec4 aRect;\n" +
+      "layout(location=2) in vec4 aParams;\n" +
+      "uniform vec2 uResolution;\n" +
+      "out vec2 vLocal; out vec2 vHalfSize; out float vRadius; out vec3 vWeights;\n" +
+      "void main(){\n" +
+      "  vec2 pad = aRect.zw + vec2(2.0);\n" +
+      "  vec2 pos = aRect.xy + aQuad * pad;\n" +
+      "  vec2 clip = (pos / uResolution) * 2.0 - 1.0;\n" +
+      "  clip.y = -clip.y;\n" +
+      "  gl_Position = vec4(clip, 0.0, 1.0);\n" +
+      "  vLocal = aQuad * pad; vHalfSize = aRect.zw;\n" +
+      "  vRadius = aParams.x; vWeights = aParams.yzw;\n" +
+      "}";
+
+    /* Channels: R = all selected, G = hover union selected, B = upcoming/today selected */
+    var shapeFS = "#version 300 es\n" +
+      "precision highp float;\n" +
+      "in vec2 vLocal; in vec2 vHalfSize; in float vRadius; in vec3 vWeights;\n" +
+      "out vec4 fragColor;\n" +
+      "float sdRoundedBox(vec2 p, vec2 b, float r){\n" +
+      "  float rr = min(r, min(b.x, b.y));\n" +
+      "  vec2 q = abs(p) - b + vec2(rr);\n" +
+      "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rr;\n" +
+      "}\n" +
+      "void main(){\n" +
+      "  float cov = clamp(0.5 - sdRoundedBox(vLocal, vHalfSize, vRadius), 0.0, 1.0);\n" +
+      "  fragColor = vec4(cov * vWeights.x, cov * vWeights.y, cov * vWeights.z, 1.0);\n" +
+      "}";
+
+    var fullVS = "#version 300 es\n" +
+      "out vec2 vUv;\n" +
+      "void main(){\n" +
+      "  vec2 p = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);\n" +
+      "  vUv = p * 0.5 + 0.5;\n" +
+      "  gl_Position = vec4(p, 0.0, 1.0);\n" +
+      "}";
+
+    var blurHFS = "#version 300 es\n" +
+      "precision highp float;\n" +
+      "uniform sampler2D uTex; uniform vec2 uTexelSize; uniform float uSigma;\n" +
+      "in vec2 vUv; out vec4 fragColor;\n" +
+      "void main(){\n" +
+      "  float inv2s2 = 0.5 / max(uSigma * uSigma, 0.0001);\n" +
+      "  int radius = int(ceil(uSigma * 2.85));\n" +
+      "  vec3 acc = texture(uTex, vUv).rgb; float wSum = 1.0;\n" +
+      "  for(int i = 1; i <= 56; i++){\n" +
+      "    if(i > radius) break;\n" +
+      "    float fi = float(i); float w = exp(-fi * fi * inv2s2);\n" +
+      "    vec2 off = vec2(fi * uTexelSize.x, 0.0);\n" +
+      "    acc += (texture(uTex, vUv + off).rgb + texture(uTex, vUv - off).rgb) * w;\n" +
+      "    wSum += 2.0 * w;\n" +
+      "  }\n" +
+      "  fragColor = vec4(acc / wSum, 1.0);\n" +
+      "}";
+
+    var blurVFS = "#version 300 es\n" +
+      "precision highp float;\n" +
+      "uniform sampler2D uTex; uniform vec2 uTexelSize; uniform float uSigma;\n" +
+      "uniform vec3 uRestColor; uniform vec3 uPastColor; uniform vec3 uHoverColor;\n" +
+      "in vec2 vUv; out vec4 fragColor;\n" +
+      "void main(){\n" +
+      "  float inv2s2 = 0.5 / max(uSigma * uSigma, 0.0001);\n" +
+      "  int radius = int(ceil(uSigma * 2.85));\n" +
+      "  vec3 acc = texture(uTex, vUv).rgb; float wSum = 1.0;\n" +
+      "  for(int i = 1; i <= 56; i++){\n" +
+      "    if(i > radius) break;\n" +
+      "    float fi = float(i); float w = exp(-fi * fi * inv2s2);\n" +
+      "    vec2 off = vec2(0.0, fi * uTexelSize.y);\n" +
+      "    acc += (texture(uTex, vUv + off).rgb + texture(uTex, vUv - off).rgb) * w;\n" +
+      "    wSum += 2.0 * w;\n" +
+      "  }\n" +
+      "  vec3 f = acc / wSum;\n" +
+      "  float aaSel = max(fwidth(f.r) * 0.72, 0.007);\n" +
+      "  float aaHov = max(fwidth(f.g) * 0.72, 0.007);\n" +
+      "  float selA = smoothstep(0.5 - aaSel, 0.5 + aaSel, f.r);\n" +
+      "  float hovA = smoothstep(0.5 - aaHov, 0.5 + aaHov, f.g);\n" +
+      "  float futureMix = clamp(f.b / max(f.r, 0.001), 0.0, 1.0);\n" +
+      "  vec3 selCol = mix(uPastColor, uRestColor, smoothstep(0.25, 0.75, futureMix));\n" +
+      "  vec3 rgb = uHoverColor * hovA;\n" +
+      "  float a = hovA;\n" +
+      "  rgb = selCol * selA + rgb * (1.0 - selA);\n" +
+      "  a = selA + a * (1.0 - selA);\n" +
+      "  fragColor = vec4(rgb, a);\n" +
+      "}";
+
+    var shapeProg = link(shapeVS, shapeFS);
+    var blurHProg = link(fullVS, blurHFS);
+    var blurVProg = link(fullVS, blurVFS);
+    if (!shapeProg || !blurHProg || !blurVProg) return null;
+
+    var MAX_INST = 180;
+    var instData = new Float32Array(MAX_INST * 8);
+    var shapeVao = glCtx.createVertexArray();
+    glCtx.bindVertexArray(shapeVao);
+    var quadBuf = glCtx.createBuffer();
+    glCtx.bindBuffer(glCtx.ARRAY_BUFFER, quadBuf);
+    glCtx.bufferData(glCtx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), glCtx.STATIC_DRAW);
+    glCtx.enableVertexAttribArray(0);
+    glCtx.vertexAttribPointer(0, 2, glCtx.FLOAT, false, 0, 0);
+
+    var instBuf = glCtx.createBuffer();
+    glCtx.bindBuffer(glCtx.ARRAY_BUFFER, instBuf);
+    glCtx.bufferData(glCtx.ARRAY_BUFFER, instData.byteLength, glCtx.DYNAMIC_DRAW);
+    glCtx.enableVertexAttribArray(1);
+    glCtx.vertexAttribPointer(1, 4, glCtx.FLOAT, false, 32, 0);
+    glCtx.vertexAttribDivisor(1, 1);
+    glCtx.enableVertexAttribArray(2);
+    glCtx.vertexAttribPointer(2, 4, glCtx.FLOAT, false, 32, 16);
+    glCtx.vertexAttribDivisor(2, 1);
+    glCtx.bindVertexArray(null);
+
+    var fullVao = glCtx.createVertexArray();
+    function makeTarget() {
+      var tex = glCtx.createTexture();
+      glCtx.bindTexture(glCtx.TEXTURE_2D, tex);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MIN_FILTER, glCtx.LINEAR);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MAG_FILTER, glCtx.LINEAR);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_S, glCtx.CLAMP_TO_EDGE);
+      glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_T, glCtx.CLAMP_TO_EDGE);
+      var fbo = glCtx.createFramebuffer();
+      glCtx.bindFramebuffer(glCtx.FRAMEBUFFER, fbo);
+      glCtx.framebufferTexture2D(glCtx.FRAMEBUFFER, glCtx.COLOR_ATTACHMENT0, glCtx.TEXTURE_2D, tex, 0);
+      return { tex: tex, fbo: fbo };
+    }
+    var fboA = makeTarget(), fboB = makeTarget();
+    glCtx.bindFramebuffer(glCtx.FRAMEBUFFER, null);
+    var texW = 2, texH = 2;
+
+    var locs = {
+      res: glCtx.getUniformLocation(shapeProg, "uResolution"),
+      hTex: glCtx.getUniformLocation(blurHProg, "uTex"),
+      hTexel: glCtx.getUniformLocation(blurHProg, "uTexelSize"),
+      hSigma: glCtx.getUniformLocation(blurHProg, "uSigma"),
+      vTex: glCtx.getUniformLocation(blurVProg, "uTex"),
+      vTexel: glCtx.getUniformLocation(blurVProg, "uTexelSize"),
+      vSigma: glCtx.getUniformLocation(blurVProg, "uSigma"),
+      vRest: glCtx.getUniformLocation(blurVProg, "uRestColor"),
+      vPast: glCtx.getUniformLocation(blurVProg, "uPastColor"),
+      vHover: glCtx.getUniformLocation(blurVProg, "uHoverColor")
+    };
+
+    return {
+      resize: function (wPx, hPx) {
+        texW = Math.max(2, Math.round(wPx));
+        texH = Math.max(2, Math.round(hPx));
+        canvasEl.width = texW;
+        canvasEl.height = texH;
+        [fboA, fboB].forEach(function (t) {
+          glCtx.bindTexture(glCtx.TEXTURE_2D, t.tex);
+          glCtx.texImage2D(glCtx.TEXTURE_2D, 0, glCtx.RGBA8, texW, texH, 0, glCtx.RGBA, glCtx.UNSIGNED_BYTE, null);
+        });
+      },
+      render: function (prims, sigmaPx) {
+        var count = Math.min(prims.length, MAX_INST);
+        for (var i = 0; i < count; i++) {
+          var p = prims[i], o = i * 8;
+          instData[o] = p.cx; instData[o + 1] = p.cy;
+          instData[o + 2] = p.hw; instData[o + 3] = p.hh;
+          instData[o + 4] = p.r; instData[o + 5] = p.selW;
+          instData[o + 6] = p.hovW; instData[o + 7] = p.futW;
+        }
+        glCtx.bindFramebuffer(glCtx.FRAMEBUFFER, fboA.fbo);
+        glCtx.viewport(0, 0, texW, texH);
+        glCtx.clearColor(0, 0, 0, 0);
+        glCtx.clear(glCtx.COLOR_BUFFER_BIT);
+        if (count > 0) {
+          glCtx.enable(glCtx.BLEND);
+          glCtx.blendEquation(glCtx.MAX);
+          glCtx.blendFunc(glCtx.ONE, glCtx.ONE);
+          glCtx.useProgram(shapeProg);
+          glCtx.uniform2f(locs.res, metrics.canvasCssW, metrics.canvasCssH);
+          glCtx.bindVertexArray(shapeVao);
+          glCtx.bindBuffer(glCtx.ARRAY_BUFFER, instBuf);
+          glCtx.bufferSubData(glCtx.ARRAY_BUFFER, 0, instData.subarray(0, count * 8));
+          glCtx.drawArraysInstanced(glCtx.TRIANGLE_STRIP, 0, 4, count);
+          glCtx.disable(glCtx.BLEND);
+        }
+
+        glCtx.bindFramebuffer(glCtx.FRAMEBUFFER, fboB.fbo);
+        glCtx.viewport(0, 0, texW, texH);
+        glCtx.useProgram(blurHProg);
+        glCtx.activeTexture(glCtx.TEXTURE0);
+        glCtx.bindTexture(glCtx.TEXTURE_2D, fboA.tex);
+        glCtx.uniform1i(locs.hTex, 0);
+        glCtx.uniform2f(locs.hTexel, 1 / texW, 1 / texH);
+        glCtx.uniform1f(locs.hSigma, sigmaPx);
+        glCtx.bindVertexArray(fullVao);
+        glCtx.drawArrays(glCtx.TRIANGLES, 0, 3);
+
+        glCtx.bindFramebuffer(glCtx.FRAMEBUFFER, null);
+        glCtx.viewport(0, 0, texW, texH);
+        glCtx.clearColor(0, 0, 0, 0);
+        glCtx.clear(glCtx.COLOR_BUFFER_BIT);
+        glCtx.useProgram(blurVProg);
+        glCtx.activeTexture(glCtx.TEXTURE0);
+        glCtx.bindTexture(glCtx.TEXTURE_2D, fboB.tex);
+        glCtx.uniform1i(locs.vTex, 0);
+        glCtx.uniform2f(locs.vTexel, 1 / texW, 1 / texH);
+        glCtx.uniform1f(locs.vSigma, sigmaPx);
+        glCtx.uniform3fv(locs.vRest, palette.rest);
+        glCtx.uniform3fv(locs.vPast, palette.past);
+        glCtx.uniform3fv(locs.vHover, palette.hover);
+        glCtx.bindVertexArray(fullVao);
+        glCtx.drawArrays(glCtx.TRIANGLES, 0, 3);
+      }
+    };
+  }
+
+  function enableSvgFallback() {
+    glRenderer = null;
+    if (canvasEl) canvasEl.style.display = "none";
+    if (svgEl) svgEl.style.display = "block";
+    measure();
+  }
+
+  function measure() {
+    if (!gridEl) return;
+    var rect = gridEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    metrics.gridW = rect.width;
+    metrics.gridH = rect.height;
+    metrics.colPitch = rect.width / COLS;
+    metrics.rowPitch = rect.height / ROWS;
+    var minPitch = Math.min(metrics.colPitch, metrics.rowPitch);
+    metrics.gapX = Math.max(3, minPitch * 0.085);
+    metrics.gapY = Math.max(3, metrics.rowPitch * 0.09);
+    metrics.cellW = metrics.colPitch - metrics.gapX;
+    metrics.cellH = metrics.rowPitch - metrics.gapY;
+    metrics.sigma = minPitch * 0.165;
+    metrics.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    metrics.canvasCssW = rect.width + BLEED * 2;
+    metrics.canvasCssH = rect.height + BLEED * 2;
+    if (glRenderer) {
+      glRenderer.resize(metrics.canvasCssW * metrics.dpr, metrics.canvasCssH * metrics.dpr);
+    } else if (svgEl && svgBlurEl) {
+      svgEl.setAttribute("viewBox", "0 0 " + metrics.canvasCssW.toFixed(1) + " " + metrics.canvasCssH.toFixed(1));
+      svgBlurEl.setAttribute("stdDeviation", metrics.sigma.toFixed(2));
+    }
+    wake();
+  }
+
+  function attach(container, off) {
+    if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+    gridEl = container.querySelector("#calGrid");
+    canvasEl = container.querySelector("#liquidCanvas");
+    svgEl = container.querySelector("#liquidSvgFallback");
+    svgHoverG = container.querySelector("#rcSvgHover");
+    svgPastG = container.querySelector("#rcSvgPast");
+    svgFutureG = container.querySelector("#rcSvgFuture");
+    svgBlurEl = container.querySelector("#rcGooBlur");
+    glRenderer = null;
+    gl = null;
+    if (canvasEl) {
+      try {
+        gl = canvasEl.getContext("webgl2", {
+          alpha: true, antialias: false, depth: false, stencil: false,
+          premultipliedAlpha: true, powerPreference: "high-performance"
+        });
+        if (gl) glRenderer = initWebGL2(gl);
+      } catch (e) { glRenderer = null; }
+
+      /* Recover cleanly if iOS Safari reclaims WebGL context while backgrounded */
+      canvasEl.addEventListener("webglcontextlost", function (ev) {
+        ev.preventDefault();
+        enableSvgFallback();
+      });
+      canvasEl.addEventListener("webglcontextrestored", function () {
+        try {
+          if (gl) glRenderer = initWebGL2(gl);
+          if (glRenderer) {
+            canvasEl.style.display = "block";
+            if (svgEl) svgEl.style.display = "none";
+            measure();
+          }
+        } catch (e) { enableSvgFallback(); }
+      });
+    }
+    if (!glRenderer && canvasEl && svgEl) {
+      canvasEl.style.display = "none";
+      svgEl.style.display = "block";
+    }
+    if (gridEl && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(function () { measure(); });
+      resizeObserver.observe(gridEl);
+    }
+    clearHover(true);
+    refreshPalette();
+    syncMonth(off, false, null);
+    measure();
+  }
+
+  function syncMonth(off, animate, tapInfo) {
+    var m = monthInfo(off, today);
+    var switched = activeMonthOffset !== off;
+    activeMonthOffset = off;
+    for (var i = 0; i < COLS * ROWS; i++) {
+      var s = slots[i];
+      var dayNum = i - m.firstWeekday + 1;
+      var inMonth = dayNum >= 1 && dayNum <= m.days;
+      var key = inMonth ? dateKey(m.year, m.month, dayNum) : "";
+      var nextSel = inMonth && restMap.has(key);
+      var prevSel = s.selected;
+      s.inMonth = inMonth;
+      s.date = key;
+      s.isPast = inMonth && key < todayKey;
+      s.selected = nextSel;
+
+      if (!animate || switched || reduced) {
+        s.p = nextSel ? 1 : 0;
+        s.v = 0;
+        s.expanding = nextSel;
+        s.ox = 0; s.oy = 0;
+      } else if (nextSel !== prevSel) {
+        s.expanding = nextSel;
+        if (nextSel) {
+          if (tapInfo && tapInfo.date === key && gridEl) {
+            var rect = gridEl.getBoundingClientRect();
+            var c = slotCenter(s.col, s.row);
+            s.ox = clamp(((tapInfo.x - rect.left) - c.x) / metrics.cellW, -0.44, 0.44);
+            s.oy = clamp(((tapInfo.y - rect.top) - c.y) / metrics.cellH, -0.44, 0.44);
+          } else {
+            s.ox = 0; s.oy = 0;
+          }
+          if (s.p < 0.04) { s.p = 0.04; s.v = 2.6; }
+        }
+      }
+    }
+    wake();
+  }
+
+  function clearHover(immediate) {
+    hover.active = false;
+    hover.slotIndex = -1;
+    if (immediate) {
+      hover.scale = 0; hover.scaleV = 0; hover.hasPosition = false;
+    }
+    wake();
+  }
+
+  function onPointerMove(e) {
+    if (!gridEl || e.pointerType === "touch") return;
+    var rect = gridEl.getBoundingClientRect();
+    var gx = e.clientX - rect.left, gy = e.clientY - rect.top;
+    if (gx < 0 || gy < 0 || gx >= rect.width || gy >= rect.height) {
+      if (hover.active) clearHover(false);
+      return;
+    }
+    var col = Math.floor(gx / metrics.colPitch);
+    var row = Math.floor(gy / metrics.rowPitch);
+    var idx = row * COLS + col;
+    if (col < 0 || col >= COLS || row < 0 || row >= ROWS || !slots[idx].inMonth) {
+      if (hover.active) clearHover(false);
+      return;
+    }
+    var c = slotCenter(col, row);
+    var wasActive = hover.active;
+    hover.active = true;
+    hover.slotIndex = idx;
+    hover.targetX = c.x + (gx - c.x) * 0.08;
+    hover.targetY = c.y + (gy - c.y) * 0.08;
+    if (!wasActive && (!hover.hasPosition || hover.scale < 0.08)) {
+      var dx = gx - c.x, dy = gy - c.y;
+      hover.leadX = c.x; hover.leadY = c.y;
+      hover.trailX = c.x + dx * 0.55; hover.trailY = c.y + dy * 0.55;
+      hover.leadVx = -dx * 2.2; hover.leadVy = -dy * 2.2;
+      hover.trailVx = 0; hover.trailVy = 0;
+      hover.hasPosition = true;
+    }
+    wake();
+  }
+
+  function stepSpring(val, vel, target, stiffness, damping, dt) {
+    var force = (target - val) * stiffness - vel * damping;
+    var nv = vel + force * dt;
+    return [val + nv * dt, nv];
+  }
+
+  function stepPhysics(dt) {
+    var moving = false;
+    for (var i = 0; i < COLS * ROWS; i++) {
+      var s = slots[i];
+      var target = s.selected ? 1 : 0;
+      if (reduced) { s.p = target; s.v = 0; continue; }
+      if (Math.abs(target - s.p) < 0.0008 && Math.abs(s.v) < 0.002) {
+        s.p = target; s.v = 0; continue;
+      }
+      var res = stepSpring(s.p, s.v, target, s.selected ? 265 : 185, s.selected ? 22 : 23, dt);
+      s.p = clamp(res[0], 0, 1.06);
+      s.v = res[1];
+      moving = true;
+    }
+    var hTarget = hover.active ? 1 : 0;
+    if (reduced) {
+      hover.scale = hTarget; hover.scaleV = 0;
+      hover.leadX = hover.trailX = hover.targetX;
+      hover.leadY = hover.trailY = hover.targetY;
+    } else {
+      if (Math.abs(hTarget - hover.scale) > 0.001 || Math.abs(hover.scaleV) > 0.003) {
+        var hr = stepSpring(hover.scale, hover.scaleV, hTarget, hover.active ? 380 : 460, hover.active ? 26 : 34, dt);
+        hover.scale = clamp(hr[0], 0, 1.04);
+        hover.scaleV = hr[1];
+        moving = true;
+      } else {
+        hover.scale = hTarget; hover.scaleV = 0;
+      }
+      if (hover.scale > 0.001) {
+        var lx = stepSpring(hover.leadX, hover.leadVx, hover.targetX, 340, 26, dt);
+        var ly = stepSpring(hover.leadY, hover.leadVy, hover.targetY, 340, 26, dt);
+        hover.leadX = lx[0]; hover.leadVx = lx[1];
+        hover.leadY = ly[0]; hover.leadVy = ly[1];
+        var tSt = hover.active ? 165 : 360, tDm = hover.active ? 20 : 30;
+        var tx = stepSpring(hover.trailX, hover.trailVx, hover.leadX, tSt, tDm, dt);
+        var ty = stepSpring(hover.trailY, hover.trailVy, hover.leadY, tSt, tDm, dt);
+        hover.trailX = tx[0]; hover.trailVx = tx[1];
+        hover.trailY = ty[0]; hover.trailVy = ty[1];
+        if (Math.abs(hover.targetX - hover.leadX) > 0.15 || Math.abs(hover.targetY - hover.leadY) > 0.15 ||
+            Math.abs(hover.leadX - hover.trailX) > 0.15 || Math.abs(hover.leadY - hover.trailY) > 0.15 ||
+            Math.abs(hover.leadVx) > 0.4 || Math.abs(hover.leadVy) > 0.4) {
+          moving = true;
+        }
+      }
+    }
+    return moving;
+  }
+
+  function buildPrimitives() {
+    var prims = [];
+    var fullHw = metrics.cellW * 0.5, fullHh = metrics.cellH * 0.5;
+    var seedR = metrics.sigma * 1.06;
+
+    for (var i = 0; i < COLS * ROWS; i++) {
+      var s = slots[i];
+      if (s.p <= 0.002) continue;
+      var p = clamp(s.p, 0, 1.04);
+      var c = slotCenter(s.col, s.row);
+      var cx, cy, hw, hh, r, w;
+      if (s.expanding) {
+        var posT = smoothRange(0, 0.92, p);
+        cx = lerp(c.x + s.ox * metrics.cellW, c.x, posT);
+        cy = lerp(c.y + s.oy * metrics.cellH, c.y, posT);
+        hw = lerp(seedR, fullHw, clamp(p, 0, 1.03));
+        hh = lerp(seedR, fullHh, clamp(p, 0, 1.03));
+        r = Math.min(hw, hh) * (1 - smoothRange(0.18, 0.82, p));
+        w = smoothRange(0, 0.07, p);
+      } else {
+        var sz = clamp01(p);
+        cx = c.x; cy = c.y;
+        hw = lerp(seedR * 0.92, fullHw, sz);
+        hh = lerp(seedR * 0.92, fullHh, sz);
+        r = Math.min(hw, hh) * (1 - smoothRange(0.28, 0.85, p));
+        w = smoothRange(0, 0.14, p);
+      }
+      prims.push({
+        cx: cx + BLEED, cy: cy + BLEED, hw: hw, hh: hh, r: r,
+        selW: w, hovW: w, futW: s.isPast ? 0 : w
+      });
+    }
+
+    /* Orthogonal bridges for razor-flat shared outer edges and crisp concave inner fillets */
+    for (var j = 0; j < COLS * ROWS; j++) {
+      var a = slots[j];
+      if (a.p <= 0.22) continue;
+      if (a.col < COLS - 1) {
+        var b = slots[j + 1];
+        if (b.inMonth && b.p > 0.22) {
+          var brH = smoothRange(0.26, 0.88, Math.min(a.p, b.p));
+          if (brH > 0.005) {
+            var ca = slotCenter(a.col, a.row), cb = slotCenter(b.col, b.row);
+            var futH = (a.isPast && b.isPast) ? 0 : (!a.isPast && !b.isPast) ? brH : brH * 0.5;
+            prims.push({
+              cx: (ca.x + cb.x) * 0.5 + BLEED, cy: ca.y + BLEED,
+              hw: (metrics.gapX * 0.5 + metrics.sigma * 1.1) * brH,
+              hh: fullHh * lerp(0.58, 1, brH), r: 0,
+              selW: brH, hovW: brH, futW: futH
+            });
+          }
+        }
+      }
+      if (a.row < ROWS - 1) {
+        var bv = slots[j + COLS];
+        if (bv.inMonth && bv.p > 0.22) {
+          var brV = smoothRange(0.26, 0.88, Math.min(a.p, bv.p));
+          if (brV > 0.005) {
+            var ca2 = slotCenter(a.col, a.row), cb2 = slotCenter(bv.col, bv.row);
+            var futV = (a.isPast && bv.isPast) ? 0 : (!a.isPast && !bv.isPast) ? brV : brV * 0.5;
+            prims.push({
+              cx: ca2.x + BLEED, cy: (ca2.y + cb2.y) * 0.5 + BLEED,
+              hw: fullHw * lerp(0.58, 1, brV),
+              hh: (metrics.gapY * 0.5 + metrics.sigma * 1.1) * brV, r: 0,
+              selW: brV, hovW: brV, futW: futV
+            });
+          }
+        }
+      }
+    }
+
+    /* Fluid 2-mass hover blob (G channel only) */
+    if (hover.scale > 0.005) {
+      var hs = clamp(hover.scale, 0, 1.03);
+      var hwW = smoothRange(0, 0.14, hs);
+      var lhw = lerp(seedR * 0.9, fullHw, hs), lhh = lerp(seedR * 0.9, fullHh, hs);
+      prims.push({
+        cx: hover.leadX + BLEED, cy: hover.leadY + BLEED,
+        hw: lhw, hh: lhh, r: Math.min(lhw, lhh) * (1 - smoothRange(0.35, 0.92, hs)),
+        selW: 0, hovW: hwW, futW: 0
+      });
+      var dx = hover.leadX - hover.trailX, dy = hover.leadY - hover.trailY;
+      var dist = Math.hypot(dx, dy);
+      if (dist > 1.5) {
+        var stretch = clamp(dist / metrics.colPitch, 0, 1.2);
+        var thw = lerp(seedR * 0.9, fullHw * (0.86 - stretch * 0.14), hs);
+        var thh = lerp(seedR * 0.9, fullHh * (0.86 - stretch * 0.14), hs);
+        prims.push({
+          cx: hover.trailX + BLEED, cy: hover.trailY + BLEED,
+          hw: thw, hh: thh, r: Math.min(thw, thh) * 0.72,
+          selW: 0, hovW: hwW * 0.96, futW: 0
+        });
+      }
+      if (hover.active && hover.slotIndex >= 0) {
+        var hc = slots[hover.slotIndex];
+        var hCenter = slotCenter(hc.col, hc.row);
+        var settle = smoothRange(metrics.colPitch * 0.45, metrics.colPitch * 0.08, Math.hypot(hover.leadX - hCenter.x, hover.leadY - hCenter.y)) * hs;
+        if (settle > 0.05) {
+          var dirs = [[-1, 0, true], [1, 0, true], [0, -1, false], [0, 1, false]];
+          for (var k = 0; k < 4; k++) {
+            var nc = hc.col + dirs[k][0], nr = hc.row + dirs[k][1];
+            if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+            var nb = slots[nr * COLS + nc];
+            if (!nb.inMonth || nb.p < 0.25) continue;
+            var hb = settle * smoothRange(0.25, 0.85, nb.p);
+            var nCenter = slotCenter(nc, nr);
+            prims.push(dirs[k][2]
+              ? { cx: (hCenter.x + nCenter.x) * 0.5 + BLEED, cy: hCenter.y + BLEED, hw: (metrics.gapX * 0.5 + metrics.sigma * 1.05) * hb, hh: fullHh * lerp(0.55, 1, hb), r: 0, selW: 0, hovW: hb, futW: 0 }
+              : { cx: hCenter.x + BLEED, cy: (hCenter.y + nCenter.y) * 0.5 + BLEED, hw: fullHw * lerp(0.55, 1, hb), hh: (metrics.gapY * 0.5 + metrics.sigma * 1.05) * hb, r: 0, selW: 0, hovW: hb, futW: 0 }
+            );
+          }
+        }
+      }
+    }
+    return prims;
+  }
+
+  function renderSvgFallback(prims) {
+    if (!svgHoverG || !svgPastG || !svgFutureG) return;
+    var hOut = "", pOut = "", fOut = "";
+    for (var i = 0; i < prims.length; i++) {
+      var p = prims[i];
+      var rect = '<rect x="' + (p.cx - p.hw).toFixed(2) + '" y="' + (p.cy - p.hh).toFixed(2) +
+        '" width="' + (p.hw * 2).toFixed(2) + '" height="' + (p.hh * 2).toFixed(2) +
+        '" rx="' + p.r.toFixed(2) + '" opacity="';
+      if (p.hovW > 0.01) hOut += rect + p.hovW.toFixed(3) + '"/>';
+      if (p.selW > 0.01) {
+        if (p.futW >= p.selW * 0.5) fOut += rect + p.selW.toFixed(3) + '"/>';
+        else pOut += rect + p.selW.toFixed(3) + '"/>';
+      }
+    }
+    svgHoverG.innerHTML = hOut;
+    svgPastG.innerHTML = pOut;
+    svgFutureG.innerHTML = fOut;
+  }
+
+  function frame(now) {
+    rafId = 0;
+    if (!lastTime) lastTime = now;
+    var rawDt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    var steps = rawDt > 0.02 ? 2 : 1;
+    var subDt = rawDt / steps;
+    var moving = false;
+    for (var s = 0; s < steps; s++) {
+      if (stepPhysics(subDt)) moving = true;
+    }
+    var prims = buildPrimitives();
+    if (glRenderer) glRenderer.render(prims, metrics.sigma * metrics.dpr);
+    else renderSvgFallback(prims);
+    if (moving) rafId = requestAnimationFrame(frame);
+    else lastTime = 0;
+  }
+
+  function wake() {
+    if (!rafId && gridEl) rafId = requestAnimationFrame(frame);
+  }
+
+  return {
+    attach: attach,
+    syncMonth: syncMonth,
+    onPointerMove: onPointerMove,
+    clearHover: clearHover,
+    refreshPalette: refreshPalette,
+    wake: wake,
+    getGridSize: function () { return { w: metrics.gridW, h: metrics.gridH }; }
+  };
+}
+var liquid = createLiquidEngine();
 
 /* ---------------- hero / caption / list ---------------- */
 function countInMonth(off) {
@@ -1566,10 +2505,32 @@ function setHero(n) {
   lastHero = v;
   heroNum.textContent = String(v);
 }
-function renderBase(off) {
+function updateBaseCellsInPlace(off) {
+  var m = monthInfo(off, today);
+  var btns = baseCard.querySelectorAll("button.cell[data-date]");
+  for (var i = 0; i < btns.length; i++) {
+    var btn = btns[i];
+    var idx = Number(btn.getAttribute("data-idx"));
+    var dayNum = idx - m.firstWeekday + 1;
+    var info = cellContent(m, dayNum, idx % 7);
+    if (btn.className !== info.cls) btn.className = info.cls;
+    if (btn.innerHTML !== info.inner) btn.innerHTML = info.inner;
+    btn.setAttribute("aria-pressed", info.isRest ? "true" : "false");
+    btn.setAttribute("aria-label", info.label);
+  }
+}
+
+function renderBase(off, tapInfo) {
   if (renderedBase && renderedBase.offset === off && renderedBase.map === restMap) return;
+  if (renderedBase && renderedBase.offset === off && baseCard.querySelector("#calGrid")) {
+    updateBaseCellsInPlace(off);
+    renderedBase = { offset: off, map: restMap };
+    liquid.syncMonth(off, true, tapInfo || null);
+    return;
+  }
   baseCard.innerHTML = calendarHTML(off, true);
   renderedBase = { offset: off, map: restMap };
+  liquid.attach(baseCard, off);
 }
 function swapCaption(text) {
   if (captionEl.textContent === text) { captionEl.classList.remove("swap"); return; }
@@ -1689,10 +2650,10 @@ function renderList() {
   list.scrollTop = 0;
 }
 
-function refreshAll() {
+function refreshAll(tapInfo) {
   rebuildRestMap();
   if (!session) {
-    renderBase(offset);
+    renderBase(offset, tapInfo);
     setHero(countInMonth(offset));
   }
   renderNextPill();
@@ -1700,14 +2661,14 @@ function refreshAll() {
 }
 
 /* ---------------- mutations (local) ---------------- */
-function toggleDay(date) {
+function toggleDay(date, tapInfo) {
   var exists = restMap.has(date);
   days = exists
     ? days.filter(function (d) { return d.date !== date; })
     : days.concat([{ date: date, note: "" }]).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   if (!saveDays()) showNotice("这台设备没能保存标记");
   if (exists) dropReminder(date);
-  refreshAll();
+  refreshAll(tapInfo);
 }
 function upsertDay(date, note) {
   var found = false;
@@ -1736,7 +2697,8 @@ function deleteDay(date) {
    Backward is the exact reverse. (Same mechanics as the original.) */
 function buildSheet(off, height) {
   var h = height / STRIPS;
-  var cal = calendarHTML(off, false);
+  var gs = liquid.getGridSize();
+  var cal = calendarHTML(off, false, gs.w, gs.h);
   function segHTML(i) {
     var front = '<div class="seg-face seg-front"><div class="slice" style="height:' + height +
       "px;transform:translateY(" + (-i * h) + 'px)">' + cal + '</div><div class="seg-shade"></div></div>';
@@ -1824,6 +2786,7 @@ function beginFlip(dir) {
   if (to < MIN_OFFSET || to > MAX_OFFSET) return null;
   setInfo(false);
   if (!baseCard.firstElementChild) return null;
+  liquid.clearHover(true);
   var height = baseCard.firstElementChild.offsetHeight;
   renderBase(Math.max(from, to));
   buildSheet(Math.min(from, to), height);
@@ -1932,7 +2895,9 @@ function flushPose() {
 }
 
 /* ---------------- drag the page with your finger ---------------- */
+var lastPointerDownPt = null;
 calWrap.addEventListener("pointerdown", function (e) {
+  lastPointerDownPt = { x: e.clientX, y: e.clientY };
   if (drag || session || sheetState) return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
   var rect = calWrap.getBoundingClientRect();
@@ -1941,6 +2906,13 @@ calWrap.addEventListener("pointerdown", function (e) {
     grabX: e.clientX - rect.left, rect: rect,
     locked: false, rubber: false, dir: 0, axis: "y", p: 0, history: []
   };
+});
+calWrap.addEventListener("pointermove", function (e) {
+  if (session || sheetState || (drag && drag.locked)) return;
+  liquid.onPointerMove(e);
+});
+calWrap.addEventListener("pointerleave", function () {
+  liquid.clearHover(false);
 });
 
 function onPointerMove(e) {
@@ -2039,7 +3011,15 @@ calWrap.addEventListener("click", function (e) {
     return;
   }
   var cell = e.target.closest("[data-date]");
-  if (cell && !session) toggleDay(cell.getAttribute("data-date"));
+  if (cell && !session) {
+    var date = cell.getAttribute("data-date");
+    var tapInfo = null;
+    if (e.detail !== 0) {
+      var pt = lastPointerDownPt || { x: e.clientX, y: e.clientY };
+      tapInfo = { date: date, x: pt.x, y: pt.y };
+    }
+    toggleDay(date, tapInfo);
+  }
 }, true);
 
 /* ---------------- info popover ---------------- */

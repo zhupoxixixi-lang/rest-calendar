@@ -1,6 +1,6 @@
 "use strict";
 /* 联网时优先取新版，这样更新后不用手动清缓存；断网或网络太慢时用上次存下的版本。 */
-const CACHE = "rest-calendar-v2";
+const CACHE = "rest-calendar-v3";
 const FILES = ["./", "./apple-touch-icon.png"];
 const NETWORK_TIMEOUT_MS = 3000;
 
