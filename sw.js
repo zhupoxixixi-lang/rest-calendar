@@ -1,7 +1,7 @@
 "use strict";
 /* 联网时优先取新版，这样更新后不用手动清缓存；断网或网络太慢时用上次存下的版本。 */
-const CACHE = "rest-calendar-v3";
-const FILES = ["./", "./apple-touch-icon.png"];
+const CACHE = "rest-calendar-v4";
+const FILES = ["./", "./manifest.webmanifest", "./apple-touch-icon.png"];
 const NETWORK_TIMEOUT_MS = 3000;
 
 self.addEventListener("install", (event) => {
@@ -56,4 +56,51 @@ self.addEventListener("fetch", (event) => {
   const network = fetchAndStore(request, key);
   event.waitUntil(network.catch(() => {}));
   event.respondWith(respond(request, key, network));
+});
+
+/* 兼容 iOS 16.4-18.3 及桌面浏览器的标准 Web Push（iOS 18.4+ 会优先走 Declarative Web Push）。 */
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch (_) {
+      payload = { notification: { title: "休班日历", body: event.data.text() } };
+    }
+  }
+  const n = payload && payload.notification ? payload.notification : payload;
+  const title = (n && n.title) || "明天休息";
+  const body = (n && n.body) || "点击查看休班日历";
+  const targetUrl = (n && n.navigate) || self.registration.scope;
+  const tag = (n && n.tag) || "rest-calendar";
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      icon: "./apple-touch-icon.png",
+      badge: "./apple-touch-icon.png",
+      data: { url: targetUrl }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || self.registration.scope;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (let i = 0; i < list.length; i++) {
+        const client = list[i];
+        if (client.url.indexOf(self.registration.scope) === 0 && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
 });

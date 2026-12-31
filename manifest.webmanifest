@@ -1,0 +1,19 @@
+{
+  "name": "休班日历",
+  "short_name": "休班日历",
+  "description": "标记自己的休息日，显示中国法定节假日和调休补班，支持前一晚 18:00 与 22:00 自动提醒。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

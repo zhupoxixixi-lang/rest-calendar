@@ -1,0 +1,19 @@
+name = "rest-calendar-push"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+# Run every hour on the hour; each subscribed device triggers at its own local 18:00 and 22:00
+crons = ["0 * * * *"]
+
+[vars]
+ALLOWED_ORIGIN = "https://zhupoxixixi-lang.github.io"
+APP_URL = "https://zhupoxixixi-lang.github.io/rest-calendar/"
+VAPID_SUBJECT = "mailto:rest-calendar@zhupoxixixi-lang.github.io"
+
+# Create the KV namespace once with:
+#   npx wrangler kv namespace create SUBS
+# Then replace the placeholder id below before running `npx wrangler deploy`.
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
