@@ -198,6 +198,9 @@ export async function buildPushRequest(subscription, payloadObj, vapid, ttlSecon
     url: subscription.endpoint,
     init: {
       method: "POST",
+      // Workers with compatibility_date 2026-01-01 reject "error" before sending.
+      // Treat any 3xx as failure without forwarding the push or its authorization.
+      redirect: "manual",
       headers: {
         Authorization: authorization,
         "Content-Encoding": "aes128gcm",

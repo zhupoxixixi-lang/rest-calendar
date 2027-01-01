@@ -1,22 +1,22 @@
 # 休班日历
 
-标记自己的休息日，显示中国法定节假日和调休补班，支持点击日期液态融合动效。休息日默认只保存在使用者自己的设备上，不会上传。
+点日期标记或取消休息日。在日历内上滑到下月，下滑到上月，也可以左右滑动翻月。在日历外滑动可滚动页面。绿色咖啡杯代表个人休息日，蓝色公文包代表补班。节日和休息日重合时会同时显示两枚图标。顶部统计和分布图只计算自己标记的日期。
 
-网址：https://zhupoxixixi-lang.github.io/rest-calendar/
+日历和自动提醒使用 [rest.jeong.top](https://rest.jeong.top/)。[旧版日历](https://zhupoxixixi-lang.github.io/rest-calendar/) 继续保留。旧站标记保存在本机，换网址不会自动迁移。请保留原图标，从新图标打开日历，核对并补录休息日和备注后再移除旧入口。
 
 ## 放到 iPhone 主屏幕
 
-1. 用 Safari 打开网址。
-2. 点分享按钮；没看到时先点「···」，再点「共享」。
+1. 用 Safari 打开 [休班日历](https://rest.jeong.top/)。
+2. 点分享按钮。没看到时先点「···」，再点「共享」。
 3. 往下滑，点「添加到主屏幕」。
 4. 打开「作为网页 App 打开」，点「添加」。
 5. 联网时从桌面图标打开一次，之后断网也能使用。
 
-Safari 和桌面图标里的标记互不相通，请先添加，再从桌面图标进入开始标记。
+从主屏幕打开后再标记休息日。已从新网址添加的用户可以点左上角的刷新图标获取更新。
 
-## 休息提醒（默认：零成本离线日历 `.ics`）
+## 系统日历备份
 
-点休息日右边的铃铛，再点「添加到日历」，手机自带的「日历」会在前一晚 18:00 和 22:00（北京时间）提醒。完全免费、国内直连稳定且断网有效。每个休息日各加一次；取消休息后要自己在「日历」里删除。
+点安排列表里的休息日，在编辑页点右上角的日历加号，再选择「添加到日历」。导入的日程会在前一晚 18:00 和 22:00（北京时间）提醒。取消休息后需要在系统日历里删除对应的日程。
 
 提醒文件在 `r/`，目前生成到 2029-12-31。延长范围时运行下面的命令，并同步修改 `index.html` 里的 `REMINDER_LAST`：
 
@@ -24,34 +24,24 @@ Safari 和桌面图标里的标记互不相通，请先添加，再从桌面图�
 python tools/make_reminders.py 2026-12-24 2029-12-31
 ```
 
-## 备用：自动弹窗推送（Cloudflare Workers Web Push）
+## 主屏幕网页通知
 
-仓库内置了零依赖 Cloudflare Worker 定时推送后端（`worker/`）与前端 Web Push 支持（兼容 iOS 16.4+ 及 iOS 18.4+ Declarative Web Push，前一晚当地时间 18:00 / 22:00 自动弹窗）。
+在 iOS 16.4 或以上系统中，使用 Safari 将新站添加到主屏幕。从图标打开后点右上角的铃铛，打开提醒开关并允许通知，再点「测试通知」。测试只发给当前设备，即使没有标记休息日也能发送。请在手机通知中心核对是否收到。
 
-**默认状态**：在 `index.html` 的 `PUSH_API_DEFAULT` 为空时，顶部「开启提醒」按钮对普通用户自动隐藏，不影响国内用户使用 `.ics` 提醒。
+开启推送时，网页会把待休日期、设备时区和订阅信息同步到 Cloudflare Worker。备注留在本机。联网同步后，服务按设备最后同步的时区在休息日前一晚 18:00 和 22:00 发送提醒。已导入系统日历的提醒独立存在，避免重复设置。
 
-如需在海外网络测试，或在绑定自定义域名后正式启用：
-1. 生成 VAPID 密钥对：
-   ```sh
-   node worker/tools/generate-vapid.mjs
-   ```
-2. 登录 Cloudflare、创建 KV 并把 `id` 写入 `worker/wrangler.toml`：
-   ```sh
-   cd worker
-   npx wrangler login
-   npx wrangler kv namespace create SUBS
-   ```
-3. 写入密钥并部署 Worker：
-   ```sh
-   npx wrangler secret put VAPID_PUBLIC_KEY
-   npx wrangler secret put VAPID_PRIVATE_JWK
-   npx wrangler deploy
-   ```
-4. 启用前端入口（二选一）：
-   - 仅本机测试：打开 `https://zhupoxixixi-lang.github.io/rest-calendar/?push=1`（或 `?push=https://你的Worker地址`）即可显示顶部「开启提醒」按钮；
-   - 全体启用：把部署地址填进 `index.html` 的 `PUSH_API_DEFAULT` 并重新推送（国内直连需给 Worker 绑定自定义域名，因为 `*.workers.dev` 在中国大陆不可直连）。
+## 发布
 
-本地自动化测试（验证 RFC 8291 加密、VAPID ES256 签名与定时调度）：
+1. 将 `jeong.top` 接入对应的 Cloudflare 账户，确认区域状态为 Active。Worker 通过自定义域名接管 `rest.jeong.top`，无需手动创建同名 CNAME。
+2. 在仓库根目录运行以下命令进行测试、预检并授权部署。
+
 ```sh
-node --test worker/test/webpush.test.mjs
+node --test worker/test/*.test.mjs
+cd worker
+npx wrangler@4.177.0 deploy --dry-run
+npx wrangler@4.177.0 login
 ```
+
+3. 首次部署时生成一对专用的 VAPID 密钥。将 `VAPID_PUBLIC_KEY` 和 `VAPID_PRIVATE_JWK` 两个字符串通过 Wrangler 的 `--secrets-file` 选项一次性写入 Worker。密钥文件只保存在仓库外的安全位置，私钥不要粘贴到聊天、截图或提交到 Git。后续部署复用原密钥。
+4. 后续在 `worker/` 运行 `npx wrangler@4.177.0 deploy`。首次部署会自动配置 KV，请保留 Wrangler 写回的命名空间 ID。构建过程只收集日历页面、应用清单、图标、服务工作线程和提醒文件。
+5. 检查 `https://rest.jeong.top/api/config` 返回 `configured: true` 和 `hours: [18, 22]`，再用主屏幕图标进行真机测试。GitHub Pages 仍使用原地址和离线提醒默认设置。

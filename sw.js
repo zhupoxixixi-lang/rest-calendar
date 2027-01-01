@@ -1,7 +1,10 @@
 "use strict";
 /* 联网时优先取新版，这样更新后不用手动清缓存；断网或网络太慢时用上次存下的版本。 */
-const CACHE = "rest-calendar-v4";
-const FILES = ["./", "./manifest.webmanifest", "./apple-touch-icon.png"];
+const CACHE = "rest-calendar-v8";
+const FILES = [
+  "./", "./manifest.webmanifest", "./apple-touch-icon.png?v=7",
+  "./icon-rest-192.png", "./icon-rest-512.png"
+];
 const NETWORK_TIMEOUT_MS = 3000;
 
 self.addEventListener("install", (event) => {
@@ -15,7 +18,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(names.filter((name) => name.startsWith("rest-calendar-") && name !== CACHE).map((name) => caches.delete(name))))
       .then(() => self.clients.claim())
   );
 });
@@ -49,6 +52,7 @@ function isAppPage(url) {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  if (new URL(request.url).pathname.startsWith("/api/")) return;
   const isNavigation = request.mode === "navigate";
   /* 提醒文件要由系统直接打开；「刷新」按钮用 cache: "reload" 请求，必须真正联网。 */
   if (isNavigation ? !isAppPage(request.url) : request.cache === "reload") return;
@@ -78,8 +82,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(title, {
       body,
       tag,
-      icon: "./apple-touch-icon.png",
-      badge: "./apple-touch-icon.png",
+      icon: "./icon-rest-192.png",
       data: { url: targetUrl }
     })
   );

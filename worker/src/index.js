@@ -55,11 +55,22 @@ function sanitizeSubscription(sub) {
   if (typeof sub.endpoint !== "string" || !sub.endpoint.startsWith("https://") || sub.endpoint.length > 2048) {
     return null;
   }
-  if (!sub.keys || typeof sub.keys.p256dh !== "string" || typeof sub.keys.auth !== "string") {
+  let endpoint;
+  try {
+    endpoint = new URL(sub.endpoint);
+  } catch {
+    return null;
+  }
+  const host = endpoint.hostname;
+  const knownProvider = host.endsWith(".push.apple.com") || host === "fcm.googleapis.com" ||
+    host.endsWith(".push.services.mozilla.com") || host.endsWith(".notify.windows.com");
+  if (!knownProvider || endpoint.username || endpoint.password || endpoint.port || endpoint.hash) return null;
+  if (!sub.keys || typeof sub.keys.p256dh !== "string" || typeof sub.keys.auth !== "string" ||
+      !/^[A-Za-z0-9_-]{87}=?$/.test(sub.keys.p256dh) || !/^[A-Za-z0-9_-]{22}(==)?$/.test(sub.keys.auth)) {
     return null;
   }
   return {
-    endpoint: sub.endpoint,
+    endpoint: endpoint.href,
     keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth }
   };
 }
@@ -124,22 +135,10 @@ export function addOneDay(dateStr) {
   return `${ny}-${nm}-${nd}`;
 }
 
-export function buildReminderCopy(restDay, hour) {
+export function buildReminderCopy(restDay) {
   const [y, m, d] = restDay.date.split("-").map(Number);
   const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] || "";
-  const dateLabel = `${m}月${d}日 · ${wd}`;
-  const noteSuffix = restDay.note ? ` · ${restDay.note}` : "";
-
-  if (hour === 18) {
-    return {
-      title: "明天休息",
-      body: `${dateLabel}${noteSuffix}，提前安排好休息节奏`
-    };
-  }
-  return {
-    title: "提醒：明天休息",
-    body: `${dateLabel}${noteSuffix}，记得关掉明早闹钟，早点休息`
-  };
+  return { title: "明天休息", body: `${m}月${d}日 · ${wd}` };
 }
 
 async function handleSyncPut(request, env, cors) {
@@ -221,13 +220,18 @@ async function handleTestPush(request, env, cors, fetchFn) {
   }
 
   const payload = buildDeclarativePayload({
-    title: "休班日历 · 测试通知",
-    body: "弹窗推送已接通，后续将在每个休息日前一晚 18:00 和 22:00 提醒你。",
+    title: "测试通知",
+    body: "休息提醒已开启",
     navigate: env.APP_URL || "https://zhupoxixixi-lang.github.io/rest-calendar/",
     tag: "rest-calendar-test"
   });
 
-  const result = await sendWebPush(existing.subscription, payload, vapid, fetchFn);
+  let result;
+  try {
+    result = await sendWebPush(existing.subscription, payload, vapid, fetchFn);
+  } catch {
+    return jsonResponse({ ok: false, error: "暂时无法连接推送服务，请稍后再试" }, 502, cors);
+  }
   if (result.expired) {
     await env.SUBS.delete(kvKey);
   }
@@ -262,7 +266,7 @@ export async function runScheduledReminders(nowDate, env, fetchFn) {
       const sentKey = `${SENT_PREFIX}${record.deviceId}:${tomorrow}:${local.hour}`;
       if (await env.SUBS.get(sentKey)) continue;
 
-      const copy = buildReminderCopy(match, local.hour);
+      const copy = buildReminderCopy(match);
       const payload = buildDeclarativePayload({
         title: copy.title,
         body: copy.body,
@@ -270,7 +274,14 @@ export async function runScheduledReminders(nowDate, env, fetchFn) {
         tag: `rest-${tomorrow}-${local.hour}`
       });
 
-      const res = await sendWebPush(record.subscription, payload, vapid, fetchFn);
+      // One unreachable device must not stop other scheduled reminders.
+      let res;
+      try {
+        res = await sendWebPush(record.subscription, payload, vapid, fetchFn);
+      } catch {
+        console.warn("Reminder delivery failed for one subscription");
+        continue;
+      }
       if (res.ok) {
         sent++;
         await env.SUBS.put(sentKey, "1", { expirationTtl: 172800 });
@@ -289,6 +300,10 @@ export function createWorkerHandler(fetchFn) {
   return {
     async fetch(request, env) {
       const cors = getCorsHeaders(request, env);
+      const origin = request.headers.get("Origin");
+      if (env.ALLOWED_ORIGIN && origin && origin !== env.ALLOWED_ORIGIN && origin !== new URL(request.url).origin) {
+        return jsonResponse({ error: "Origin not allowed" }, 403, cors);
+      }
       if (request.method === "OPTIONS") {
         return new Response(null, { status: 204, headers: cors });
       }

@@ -225,13 +225,14 @@ test("Timezone scheduling triggers at local 18:00 and 22:00, handles year rollov
   assert.equal(r.sent, 1);
   assert.equal(sentCalls.length, 2);
 
-  // Verify decrypted 22:00 copy
-  const dec22 = JSON.parse(
-    await decryptAes128Gcm(keys.uaPair.privateKey, keys.uaPubRaw, keys.authSecret, sentCalls[1].init.body)
-  );
-  assert.equal(dec22.notification.title, "提醒：明天休息");
-  assert.match(dec22.notification.body, /1月1日/);
-  assert.match(dec22.notification.body, /元旦休息/);
+  // Both reminders show only the date and weekday on the lock screen.
+  for (const call of sentCalls) {
+    const message = JSON.parse(
+      await decryptAes128Gcm(keys.uaPair.privateKey, keys.uaPubRaw, keys.authSecret, call.init.body)
+    );
+    assert.equal(message.notification.title, "明天休息");
+    assert.equal(message.notification.body, "1月1日 · 周五");
+  }
 
   // Test 410 Gone auto-cleanup on /api/test
   mockStatus = 410;
@@ -245,4 +246,48 @@ test("Timezone scheduling triggers at local 18:00 and 22:00, handles year rollov
   );
   assert.equal(testRes.status, 502);
   assert.equal(await kv.get("sub:dev_test_000001"), null, "Expired 410 subscription must be removed");
+});
+
+test("New site syncs, tests a notification, and cancels it without accessing a real device", async () => {
+  const origin = "https://rest.jeong.top";
+  const keys = await createTestKeys();
+  const env = {
+    SUBS: createMemoryKV(), ALLOWED_ORIGIN: origin, APP_URL: origin + "/",
+    VAPID_PUBLIC_KEY: keys.vapid.publicKey, VAPID_PRIVATE_JWK: keys.vapid.privateJwk
+  };
+  const calls = [];
+  const send = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(null, { status: 201 });
+  };
+  const worker = createWorkerHandler(send);
+  const credentials = { deviceId: "test_device_2027", token: "test_token_2027_calendar" };
+  const sync = { ...credentials, subscription: keys.subscription, timeZone: "Asia/Seoul", days: [{date:"2027-01-01"}] };
+  const request = (method, path, body, source = origin) => worker.fetch(new Request(origin + "/api/" + path, {
+    method, headers: { Origin: source, "Content-Type": "application/json" }, body: JSON.stringify(body)
+  }), env);
+  const config = await (await request("GET", "config")).json();
+  assert.deepEqual(config.hours, [18, 22]);
+  assert.equal(config.configured, true);
+  assert.equal((await request("PUT", "sync", sync, "https://other.example")).status, 403);
+  const invalid = { ...keys.subscription, endpoint: "https://other.example/push" };
+  assert.equal((await request("PUT", "sync", { ...sync, subscription: invalid })).status, 400);
+  assert.equal((await request("PUT", "sync", sync)).status, 200);
+  assert.equal((await request("POST", "test", credentials)).status, 200);
+  const message = JSON.parse(await decryptAes128Gcm(keys.uaPair.privateKey, keys.uaPubRaw, keys.authSecret, calls[0].init.body));
+  assert.equal(message.notification.navigate, env.APP_URL);
+  assert.equal(message.notification.title, "测试通知");
+  assert.equal(message.notification.body, "休息提醒已开启");
+  assert.equal(calls[0].init.redirect, "manual");
+  assert.equal((await runScheduledReminders(new Date("2026-12-31T09:00:00Z"), env, send)).sent, 1);
+  assert.equal((await request("PUT", "sync", { ...sync, days: [] })).status, 200);
+  assert.equal((await runScheduledReminders(new Date("2026-12-31T13:00:00Z"), env, send)).sent, 0);
+  // A manual test targets just the requesting device, even with no selected days.
+  assert.equal((await request("POST", "test", { ...credentials, token: "invalid_test_token" })).status, 404);
+  assert.equal(calls.length, 2);
+  assert.equal((await request("POST", "test", credentials)).status, 200);
+  assert.equal(calls.length, 3);
+  assert.equal((await request("DELETE", "sync", credentials)).status, 200);
+  assert.equal((await request("POST", "test", credentials)).status, 404);
+  assert.equal(calls.length, 3);
 });
